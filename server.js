@@ -122,8 +122,14 @@ const server = http.createServer((req, res) => {
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
   };
+  const rel = u.pathname.replace(/^\/unlock\//, '').replace(/^\/+/, '');
+  const nested = rel ? path.resolve(ROOT, rel) : null;
   const name = path.posix.basename(u.pathname);
-  const file = name && fs.existsSync(path.join(ROOT, name)) ? path.join(ROOT, name) : null;
+  const flat = name ? path.join(ROOT, name) : null;
+  const inside = p => p && p.startsWith(ROOT + path.sep);
+  const file = inside(nested) && fs.existsSync(nested) && fs.statSync(nested).isFile()
+    ? nested
+    : (flat && fs.existsSync(flat) && fs.statSync(flat).isFile() ? flat : null);
   if (file) {
     const ext = path.extname(file);
     reply(res, 200, fs.readFileSync(file), types[ext] || 'application/octet-stream');
