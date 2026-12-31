@@ -113,7 +113,14 @@ const server = http.createServer((req, res) => {
     '.js': 'application/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8',
     '.woff2': 'font/woff2',
+    '.woff': 'font/woff',
     '.webp': 'image/webp',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.gif': 'image/gif',
+    '.svg': 'image/svg+xml',
+    '.ico': 'image/x-icon',
   };
   const name = path.posix.basename(u.pathname);
   const file = name && fs.existsSync(path.join(ROOT, name)) ? path.join(ROOT, name) : null;
