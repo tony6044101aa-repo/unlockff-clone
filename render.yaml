@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: unlockff-clone
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /unlock/api/v1/status:get
+    envVars:
+      - key: NODE_VERSION
+        value: 20
