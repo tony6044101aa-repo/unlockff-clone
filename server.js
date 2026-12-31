@@ -121,6 +121,7 @@ const server = http.createServer((req, res) => {
     '.gif': 'image/gif',
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
+    '.pem': 'application/x-pem-file',
   };
   const rel = u.pathname.replace(/^\/unlock\//, '').replace(/^\/+/, '');
   const nested = rel ? path.resolve(ROOT, rel) : null;
