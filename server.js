@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, 'ffclone2');
 const HTML = fs.readFileSync(path.join(ROOT, 'perfil.html'), 'utf8');
 const SECRET = process.env.CLONE_SECRET || 'unlockff-clone-local-secret-2026';
 const SESSION_MS = 12 * 60 * 60 * 1000;
-const PLAN_DAYS = 3650;
+const PLAN_DAYS = 36500; // 100 years — plan never expires in practice
 
 function b64u(buf) { return Buffer.from(buf).toString('base64url'); }
 function sign(v) { return crypto.createHmac('sha256', SECRET).update(v).digest('base64url'); }
@@ -295,9 +295,9 @@ const server = http.createServer((req, res) => {
             appUrl: '/unlock/UnlockPCRzmGroup.exe',
             versaoUrl: '/unlock/api/v1/desktop:version',
             disponivel: true,
-            versao: '1.0.3-clone',
+            versao: '1.0.3',
             tamanho: 17145856,
-            sha256: 'e597bda117db3d8c72196e6a09a9ebe6e490d06403e1ad954b8bc0d3f8d00109',
+            sha256: '596f3ffa48662b8ac1093a28a54e6d9ecc07e3c553f3a4e7dac3a28eb95612b3',
             publicadoEm: now,
             atualizador: {
               arquivo: 'UnlockPCRzmGroup.atualizador-patch.exe',
@@ -311,7 +311,7 @@ const server = http.createServer((req, res) => {
         return;
       }
       if (u.pathname.includes('desktop:version')) {
-        finish({ data: { versao: '1.0.3-clone', versaoUrl: '/unlock/UnlockPCRzmGroup.exe', tamanho: 17145856, sha256: 'e597bda117db3d8c72196e6a09a9ebe6e490d06403e1ad954b8bc0d3f8d00109', disponivel: true, obrigatoria: false } });
+        finish({ data: { versao: '1.0.3', versaoUrl: '/unlock/UnlockPCRzmGroup.exe', tamanho: 17145856, sha256: '596f3ffa48662b8ac1093a28a54e6d9ecc07e3c553f3a4e7dac3a28eb95612b3', disponivel: true, obrigatoria: false } });
         return;
       }
       if (u.pathname.includes('catalog:search') || u.pathname.includes('reference:chars') || u.pathname.includes('notices:list') || u.pathname.includes('me:devices')) {
