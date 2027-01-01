@@ -158,4 +158,9 @@ function useKey(key, accountId, req) {
   return { ok:true, account:publicAccount(a), key:found.key };
 }
 
-module.exports = { handle, useKey, getAccount(accountId, req) { const a = Object.values(DB.accounts).find(x => x.accountId === String(accountId)); if (!a) return null; if (req) { a.lastSeenAt = now(); a.lastIp = ipOf(req); if (a.ip && a.ip !== a.lastIp) { logActivity({ t: now(), action: 'ip-blocked', accountId: a.accountId, ip: a.lastIp }); return null; } } if (!a.active || a.expiresAt <= now()) return null; save(); return a; }, publicAccount, DB_FILE };
+function accountHasKey(accountId) {
+  accountId = String(accountId);
+  return Object.values(DB.keys).some(k => k.used && k.usedBy === accountId && k.active);
+}
+
+module.exports = { handle, useKey, accountHasKey, getAccount(accountId, req) { const a = Object.values(DB.accounts).find(x => x.accountId === String(accountId)); if (!a) return null; if (req) { a.lastSeenAt = now(); a.lastIp = ipOf(req); if (a.ip && a.ip !== a.lastIp) { logActivity({ t: now(), action: 'ip-blocked', accountId: a.accountId, ip: a.lastIp }); return null; } } if (!a.active || a.expiresAt <= now()) return null; save(); return a; }, publicAccount, DB_FILE };

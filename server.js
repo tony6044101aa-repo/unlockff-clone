@@ -225,9 +225,19 @@ const server = http.createServer((req, res) => {
 
       if (isLogin) {
         const accountId = bodyAid || (sess && sess.aid) || '19344871908';
+        const suppliedKey = input.key || input.chave || input.enterKey || input.activateKey || '';
+        if (suppliedKey) {
+          const used = RZM_ADMIN.useKey(suppliedKey, accountId, req);
+          if (!used.ok) {
+            res.writeHead(403, { 'Set-Cookie': 'uff_s=; Path=/unlock; Max-Age=0; HttpOnly; SameSite=Lax', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            res.end(JSON.stringify({ data: { ok:false, error:used.error, accountId }, status:403 }));
+            return;
+          }
+        }
         const granted = RZM_ADMIN.getAccount(accountId, req);
-        if (!granted && accountId !== 'OWNER') {
-          sendJson(res, { data: { ok: false, error: 'Conta inexistente, revogada ou plano expirado', accountId }, status: 403 });
+        if ((!granted || !RZM_ADMIN.accountHasKey(accountId)) && accountId !== 'OWNER') {
+          res.writeHead(403, { 'Set-Cookie': 'uff_s=; Path=/unlock; Max-Age=0; HttpOnly; SameSite=Lax', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ data: { ok:false, error:'Key inválida, já utilizada ou plano expirado', accountId }, status:403 }));
           return;
         }
         sess = newSession(accountId);
@@ -314,6 +324,11 @@ const server = http.createServer((req, res) => {
         return;
       }
       if (u.pathname.includes('auth:session')) {
+        if (!RZM_ADMIN.accountHasKey(accountId) && accountId !== 'OWNER') {
+          res.writeHead(403, { 'Set-Cookie': 'uff_s=; Path=/unlock; Max-Age=0; HttpOnly; SameSite=Lax', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ data:{ok:false,error:'Key necessária para acessar o painel',accountId},status:403 }));
+          return;
+        }
         finish({ data: { ok: true, accountId, nickname: 'UnlockFF', serverTime: now, session: sj, plan: pj } });
         return;
       }
