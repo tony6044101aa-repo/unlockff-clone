@@ -182,7 +182,31 @@ const server = http.createServer((req, res) => {
         return;
       }
       if (u.pathname.includes('install:get')) {
-        finish({ data: { host: '48.103.200.15', enderecos: [], windows: { arquivo: 'UnlockPCRzmGroup.exe', appUrl: '/unlock/UnlockPCRzmGroup.exe', versaoUrl: '/unlock/api/v1/desktop:version', disponivel: true, versao: '1.0.3', tamanho: 17145856, sha256: '', publicadoEm: now, dominios: ['version.ggwhitehawk.com', 'version.common.redflamenco.com', 'loginbp.ggpolarbear.com', 'loginbp.ppmainecoonghj.com', 'client.us.freefiremobile.com'] } } });
+        finish({ data: {
+          host: '48.103.200.15',
+          enderecos: [],
+          windows: {
+            arquivo: 'UnlockPCRzmGroup.exe',
+            appUrl: '/unlock/UnlockPCRzmGroup.exe',
+            versaoUrl: '/unlock/api/v1/desktop:version',
+            disponivel: true,
+            versao: '1.0.3-clone',
+            tamanho: 17145856,
+            sha256: 'e597bda117db3d8c72196e6a09a9ebe6e490d06403e1ad954b8bc0d3f8d00109',
+            publicadoEm: now,
+            atualizador: {
+              arquivo: 'UnlockPCRzmGroup.atualizador-patch.exe',
+              appUrl: '/unlock/UnlockPCRzmGroup.atualizador-patch.exe',
+              tamanho: 814080,
+              sha256: '8779f735a2040a4ed8dee2a4dbb87371bf0f3698bb043361b265ea792cbcd34c',
+            },
+            dominios: ['version.ggwhitehawk.com', 'version.common.redflamenco.com', 'loginbp.ggpolarbear.com', 'loginbp.ppmainecoonghj.com', 'client.us.freefiremobile.com'],
+          },
+        } });
+        return;
+      }
+      if (u.pathname.includes('desktop:version')) {
+        finish({ data: { versao: '1.0.3-clone', versaoUrl: '/unlock/UnlockPCRzmGroup.exe', tamanho: 17145856, sha256: 'e597bda117db3d8c72196e6a09a9ebe6e490d06403e1ad954b8bc0d3f8d00109', disponivel: true, obrigatoria: false } });
         return;
       }
       if (u.pathname.includes('catalog:search') || u.pathname.includes('reference:chars') || u.pathname.includes('notices:list') || u.pathname.includes('me:devices')) {
@@ -208,6 +232,9 @@ const server = http.createServer((req, res) => {
     '.svg': 'image/svg+xml',
     '.ico': 'image/x-icon',
     '.pem': 'application/x-pem-file',
+    '.exe': 'application/vnd.microsoft.portable-executable',
+    '.zip': 'application/zip',
+    '.json': 'application/json; charset=utf-8',
   };
   const rel = u.pathname.replace(/^\/unlock\//, '').replace(/^\/+/, '');
   const nested = rel ? path.resolve(ROOT, rel) : null;
