@@ -65,7 +65,7 @@ try { SNAPSHOT = JSON.parse(fs.readFileSync(SNAP_FILE, 'utf8')); } catch {}
 
 // Sealed channel (launcher abrirSelo): AES-256-GCM, key = b64url(session.ck) (32 bytes),
 // AAD = "canal:v1", wire = b64url(nonce[12] || tag[16] || ciphertext).
-const SEALED_EPS = new Set(['me:profile', 'me:updateProfile', 'me:look', 'notices:list']);
+const SEALED_EPS = new Set(['me:profile', 'me:updateProfile', 'me:look', 'notices:list', 'catalog:search', 'reference:get', 'reference:chars']);
 const SNAP_CK = SNAPSHOT['me:get'] && SNAPSHOT['me:get'].data && SNAPSHOT['me:get'].data.session
   ? SNAPSHOT['me:get'].data.session.ck : null;
 
@@ -118,6 +118,10 @@ function sealedPayload(ep, aid, now) {
   }
   if (ep === 'me:look') {
     return { accountId: aid, serverTime: now, ...(PLAIN['me:look'] || {}) };
+  }
+  if (PLAIN[ep]) {
+    // catalog:search / reference:get / reference:chars: replay the decrypted official payload.
+    return PLAIN[ep];
   }
   return { ok: true, accountId: aid, serverTime: now };
 }
