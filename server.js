@@ -104,11 +104,24 @@ if (SNAP_CK) {
     }
   }
 }
-function sealedPayload(ep, aid, now) {
+// Toggle state from the panel's me:updateProfile ({profile:{naPartida:{armas:false}}}, {passOwned:false}...).
+// Kept per account in memory and mirrored inside the signed uff_s token so the setting survives
+// Render free spin-down, where module state is wiped between requests.
+const PROF_STATE = new Map();
+function deepMerge(base, patch) {
+  if (patch === null || typeof patch !== 'object' || Array.isArray(patch)) return patch;
+  const out = (base && typeof base === 'object' && !Array.isArray(base)) ? { ...base } : {};
+  for (const [k, v] of Object.entries(patch)) {
+    if (v && typeof v === 'object' && !Array.isArray(v)) out[k] = deepMerge(out[k], v);
+    else out[k] = v;
+  }
+  return out;
+}
+function sealedPayload(ep, aid, now, pfState) {
   if (ep === 'me:profile' || ep === 'me:updateProfile') {
     const src = PLAIN[ep] && PLAIN[ep].profile ? PLAIN[ep].profile
       : (PLAIN['me:profile'] && PLAIN['me:profile'].profile) || {};
-    const profile = {
+    const base = {
       ...src,
       nickname: 'UnlockFF',
       level: src.level || 80,
@@ -121,6 +134,8 @@ function sealedPayload(ep, aid, now) {
       role: src.role || 16384,
       naPartida: { verificado: true, armas: true, aparencia: true, perfil: true },
     };
+    // Operator toggles win over the defaults above, so "off" sticks and comes back on reload.
+    const profile = pfState && typeof pfState === 'object' ? deepMerge(base, pfState) : base;
     return { accountId: aid, profile, serverTime: now };
   }
   if (ep === 'notices:list') {
@@ -203,6 +218,17 @@ const server = http.createServer((req, res) => {
       dbgRec.sess = sess ? sess.aid + ' ck=' + sess.ck.slice(0, 8) : 'none';
       dbgRec.freshCookie = freshCookie;
       const accountId = sess.aid;
+
+      // me:updateProfile carries the panel toggles (naPartida.*, passOwned, unlockAll).
+      // Merge the patch into this account's profile state and re-issue the signed cookie
+      // (same ck) so the state rides the token across Render free spin-down.
+      if (ep === 'me:updateProfile' && input && typeof input === 'object' && input.profile && typeof input.profile === 'object') {
+        const prev = (sess.pf && typeof sess.pf === 'object') ? sess.pf : (PROF_STATE.get(accountId) || {});
+        sess.pf = deepMerge(prev, input.profile);
+        PROF_STATE.set(accountId, sess.pf);
+        dbgRec.pf = JSON.stringify(sess.pf).slice(0, 160);
+        freshCookie = true;
+      }
       const proto = req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http');
       const secure = proto === 'https' ? '; Secure' : '';
       const cookieHeader = freshCookie
@@ -227,7 +253,8 @@ const server = http.createServer((req, res) => {
       // Sealed endpoints (launcher abrirSelo): plaintext payload sealed with the session ck.
       if (SEALED_EPS.has(ep) && !isLogin) {
         dbgRec.kind = 'sealed';
-        const payload = sealedPayload(ep, accountId, now);
+        const pfState = (sess.pf && typeof sess.pf === 'object') ? sess.pf : (PROF_STATE.get(accountId) || null);
+        const payload = sealedPayload(ep, accountId, now, pfState);
         sendJson(res, { data: { b: sealFor(sess.ck, JSON.stringify(payload)) } }, cookieHeader);
         return;
       }
