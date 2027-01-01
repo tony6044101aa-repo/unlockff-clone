@@ -82,6 +82,19 @@ async function handle(req, res) {
     save(); logActivity({ t: now(), action: 'update', accountId: a.accountId, ip: ipOf(req), fields: Object.keys(b).filter(k => k !== 'password') });
     return serve(res, 200, { account: publicAccount(a) });
   }
+  if (p === '/admin-rzm/accounts/add-days' && req.method === 'POST') {
+    const b = await readBody(req);
+    const a = Object.values(DB.accounts).find(x => x.accountId === String(b.accountId || '') || x.id === String(b.id || ''));
+    if (!a) return serve(res, 404, { error: 'Conta não encontrada' });
+    const days = Math.max(1, Math.min(36500, parseInt(b.days, 10) || 0));
+    const base = Math.max(now(), a.expiresAt || now());
+    a.expiresAt = base + days * 864e5;
+    a.days = Math.max(0, Math.ceil((a.expiresAt - now()) / 864e5));
+    a.active = true;
+    a.revokedAt = null;
+    save(); logActivity({ t: now(), action: 'add-days', accountId: a.accountId, ip: ipOf(req), days });
+    return serve(res, 200, { account: publicAccount(a) });
+  }
   if (p === '/admin-rzm/accounts/delete' && req.method === 'POST') {
     const b = await readBody(req); const a = Object.values(DB.accounts).find(x => x.accountId === String(b.accountId || '') || x.id === String(b.id || ''));
     if (!a) return serve(res, 404, { error: 'Conta não encontrada' });
