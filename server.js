@@ -364,7 +364,7 @@ const server = http.createServer((req, res) => {
             appUrl: '/unlock/UnlockPCRzmGroup.exe',
             versaoUrl: '/unlock/api/v1/desktop:version',
             disponivel: true,
-            versao: '1.0.3',
+            versao: '1.0.3-clone-v3',
             tamanho: 17145856,
             sha256: '596f3ffa48662b8ac1093a28a54e6d9ecc07e3c553f3a4e7dac3a28eb95612b3',
             liberadoAposValidacao: true,
@@ -381,7 +381,7 @@ const server = http.createServer((req, res) => {
         return;
       }
       if (u.pathname.includes('desktop:version')) {
-        finish({ data: { versao: '1.0.3', versaoUrl: '/unlock/UnlockPCRzmGroup.exe', tamanho: 17145856, sha256: '596f3ffa48662b8ac1093a28a54e6d9ecc07e3c553f3a4e7dac3a28eb95612b3', disponivel: true, obrigatoria: false } });
+        finish({ data: { versao: '1.0.3-clone-v3', versaoUrl: '/unlock/UnlockPCRzmGroup.exe', tamanho: 17145856, sha256: '596f3ffa48662b8ac1093a28a54e6d9ecc07e3c553f3a4e7dac3a28eb95612b3', disponivel: true, obrigatoria: false } });
         return;
       }
       if (u.pathname.includes('catalog:search') || u.pathname.includes('reference:chars') || u.pathname.includes('notices:list') || u.pathname.includes('me:devices')) {
