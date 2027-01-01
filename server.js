@@ -222,8 +222,24 @@ const server = http.createServer((req, res) => {
       let freshCookie = false;
       const bodyAid = input.accountId || input.entrarId || input.id || input.ID || null;
       const isLogin = u.pathname.includes('auth:login');
+      const isRegister = u.pathname.includes('auth:register') || u.pathname.includes('auth:signup') || u.pathname.includes('registrar');
 
-      if (isLogin) {
+      if (isRegister) {
+        const accountId = bodyAid || '';
+        const suppliedKey = input.key || input.chave || input.registrarKey || input.activateKey || '';
+        if (!accountId) {
+          sendJson(res, { data:{ok:false,error:'ID da conta obrigatório',accountId:''}, status:400 });
+          return;
+        }
+        const used = RZM_ADMIN.useKey(suppliedKey, accountId, req);
+        if (!used.ok) {
+          res.writeHead(403, { 'Set-Cookie': 'uff_s=; Path=/unlock; Max-Age=0; HttpOnly; SameSite=Lax', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ data:{ok:false,error:used.error,accountId}, status:403 }));
+          return;
+        }
+        sess = newSession(accountId);
+        freshCookie = true;
+      } else if (isLogin) {
         const accountId = bodyAid || (sess && sess.aid) || '19344871908';
         const suppliedKey = input.key || input.chave || input.enterKey || input.activateKey || '';
         if (suppliedKey) {
@@ -321,6 +337,10 @@ const server = http.createServer((req, res) => {
 
       if (isLogin) {
         finish({ data: { ok: true, accountId, nickname: 'UnlockFF', session: sj, plan: pj } });
+        return;
+      }
+      if (isRegister) {
+        finish({ data: { ok:true, accountId, nickname:'UnlockFF', session:sj, plan:pj } });
         return;
       }
       if (u.pathname.includes('auth:session')) {
