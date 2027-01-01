@@ -146,8 +146,15 @@ function sendJson(res, value, extraHeaders = {}) {
   res.end(JSON.stringify(value));
 }
 
+const DBG = [];
+function dbg(rec) { DBG.push(rec); if (DBG.length > 300) DBG.shift(); }
+
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost');
+  if (u.pathname === '/unlock/__dbg') {
+    sendJson(res, DBG);
+    return;
+  }
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
@@ -166,6 +173,15 @@ const server = http.createServer((req, res) => {
       try { input = JSON.parse(data || '{}'); } catch {}
       const now = Date.now();
       const ep = u.pathname.split('/').pop();
+      const dbgRec = {
+        t: new Date().toISOString(), ep, method: req.method,
+        sessHeader: req.headers['sessao'] ? String(req.headers['sessao']).slice(0, 24) + '…(' + String(req.headers['sessao']).length + ')' : null,
+        cookie: (req.headers.cookie || '').slice(0, 48),
+        xcsrf: req.headers['x-csrf-token'] || null,
+        ua: (req.headers['user-agent'] || '').slice(0, 80),
+        body: (data || '').slice(0, 400),
+      };
+      dbg(dbgRec);
 
       let sess = readToken(req);
       let freshCookie = false;
@@ -184,6 +200,8 @@ const server = http.createServer((req, res) => {
         freshCookie = true;
       }
 
+      dbgRec.sess = sess ? sess.aid + ' ck=' + sess.ck.slice(0, 8) : 'none';
+      dbgRec.freshCookie = freshCookie;
       const accountId = sess.aid;
       const proto = req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http');
       const secure = proto === 'https' ? '; Secure' : '';
@@ -208,6 +226,7 @@ const server = http.createServer((req, res) => {
 
       // Sealed endpoints (launcher abrirSelo): plaintext payload sealed with the session ck.
       if (SEALED_EPS.has(ep) && !isLogin) {
+        dbgRec.kind = 'sealed';
         const payload = sealedPayload(ep, accountId, now);
         sendJson(res, { data: { b: sealFor(sess.ck, JSON.stringify(payload)) } }, cookieHeader);
         return;
