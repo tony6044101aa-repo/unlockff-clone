@@ -130,8 +130,11 @@ const server = http.createServer((req, res) => {
         sendJson(res, obj, cookieHeader);
       };
 
+      // Endpoints we serve with our own patched payloads (never replay the snapshot for these).
+      const CUSTOM = ep === 'install:get' || u.pathname.includes('desktop:version');
+
       // Literal replay of captured official responses, with expiry/identity extended.
-      if (SNAPSHOT[ep] && !isLogin) {
+      if (SNAPSHOT[ep] && !isLogin && !CUSTOM) {
         const obj = JSON.parse(JSON.stringify(SNAPSHOT[ep]));
         if (obj.data) {
           if (obj.data.plan) obj.data.plan = pj;
@@ -182,10 +185,13 @@ const server = http.createServer((req, res) => {
         return;
       }
       if (u.pathname.includes('install:get')) {
+        const snapInstall = SNAPSHOT['install:get'] && SNAPSHOT['install:get'].data ? SNAPSHOT['install:get'].data : {};
         finish({ data: {
+          ...snapInstall,
           host: '48.103.200.15',
-          enderecos: [],
+          enderecos: snapInstall.enderecos || [],
           windows: {
+            ...(snapInstall.windows || {}),
             arquivo: 'UnlockPCRzmGroup.exe',
             appUrl: '/unlock/UnlockPCRzmGroup.exe',
             versaoUrl: '/unlock/api/v1/desktop:version',
