@@ -63,6 +63,65 @@ const SNAP_FILE = path.join(ROOT, 'api_snapshot.json');
 let SNAPSHOT = {};
 try { SNAPSHOT = JSON.parse(fs.readFileSync(SNAP_FILE, 'utf8')); } catch {}
 
+// Sealed channel (launcher abrirSelo): AES-256-GCM, key = b64url(session.ck) (32 bytes),
+// AAD = "canal:v1", wire = b64url(nonce[12] || tag[16] || ciphertext).
+const SEALED_EPS = new Set(['me:profile', 'me:updateProfile', 'me:look', 'notices:list']);
+const SNAP_CK = SNAPSHOT['me:get'] && SNAPSHOT['me:get'].data && SNAPSHOT['me:get'].data.session
+  ? SNAPSHOT['me:get'].data.session.ck : null;
+
+function openSeal(ckB64, wireB64) {
+  const key = Buffer.from(ckB64, 'base64url');
+  const raw = Buffer.from(wireB64, 'base64url');
+  const nonce = raw.subarray(0, 12), tag = raw.subarray(12, 28), ct = raw.subarray(28);
+  const dc = crypto.createDecipheriv('aes-256-gcm', key, nonce);
+  dc.setAAD(Buffer.from('canal:v1'));
+  dc.setAuthTag(tag);
+  return Buffer.concat([dc.update(ct), dc.final()]).toString('utf8');
+}
+function sealFor(ckB64, text) {
+  const key = Buffer.from(ckB64, 'base64url');
+  const nonce = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', key, nonce);
+  c.setAAD(Buffer.from('canal:v1'));
+  const ct = Buffer.concat([c.update(text, 'utf8'), c.final()]);
+  return Buffer.concat([nonce, c.getAuthTag(), ct]).toString('base64url');
+}
+const PLAIN = {};
+if (SNAP_CK) {
+  for (const [ep, v] of Object.entries(SNAPSHOT)) {
+    if (v && v.data && typeof v.data.b === 'string' && v.data.b) {
+      try { PLAIN[ep] = JSON.parse(openSeal(SNAP_CK, v.data.b)); } catch {}
+    }
+  }
+}
+function sealedPayload(ep, aid, now) {
+  if (ep === 'me:profile' || ep === 'me:updateProfile') {
+    const src = PLAIN[ep] && PLAIN[ep].profile ? PLAIN[ep].profile
+      : (PLAIN['me:profile'] && PLAIN['me:profile'].profile) || {};
+    const profile = {
+      ...src,
+      nickname: 'UnlockFF',
+      level: src.level || 80,
+      coins: 999999999,
+      gems: 999999999,
+      passLevel: 99999,
+      passExp: src.passExp || 387455,
+      passOwned: true,
+      unlockAll: true,
+      role: src.role || 16384,
+      naPartida: { verificado: true, armas: true, aparencia: true, perfil: true },
+    };
+    return { accountId: aid, profile, serverTime: now };
+  }
+  if (ep === 'notices:list') {
+    return { notices: (PLAIN['notices:list'] && PLAIN['notices:list'].notices) || [] };
+  }
+  if (ep === 'me:look') {
+    return { accountId: aid, serverTime: now, ...(PLAIN['me:look'] || {}) };
+  }
+  return { ok: true, accountId: aid, serverTime: now };
+}
+
 function sendJson(res, value, extraHeaders = {}) {
   res.writeHead(200, {
     'Content-Type': 'application/json; charset=utf-8',
@@ -132,6 +191,13 @@ const server = http.createServer((req, res) => {
 
       // Endpoints we serve with our own patched payloads (never replay the snapshot for these).
       const CUSTOM = ep === 'install:get' || u.pathname.includes('desktop:version');
+
+      // Sealed endpoints (launcher abrirSelo): plaintext payload sealed with the session ck.
+      if (SEALED_EPS.has(ep) && !isLogin) {
+        const payload = sealedPayload(ep, accountId, now);
+        sendJson(res, { data: { b: sealFor(sess.ck, JSON.stringify(payload)) } }, cookieHeader);
+        return;
+      }
 
       // Literal replay of captured official responses, with expiry/identity extended.
       if (SNAPSHOT[ep] && !isLogin && !CUSTOM) {
