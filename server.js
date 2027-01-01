@@ -20,10 +20,20 @@ function makeToken(s) {
   return body + '.' + sign(body);
 }
 function readToken(req) {
-  const raw = req.headers.cookie || '';
-  const m = raw.match(/(?:^|;\s*)uff_s=([^;]+)/);
-  if (!m) return null;
-  const tok = decodeURIComponent(m[1]);
+  // The Wails launcher carries the session in the `Sessao` header (value of the uff_s
+  // Set-Cookie at login), not a Cookie jar — browsers use the cookie. Accept both.
+  let tok = null;
+  const hdr = req.headers['sessao'];
+  if (hdr) tok = Array.isArray(hdr) ? hdr[0] : String(hdr);
+  if (!tok) {
+    const raw = req.headers.cookie || '';
+    const m = raw.match(/(?:^|;\s*)uff_s=([^;]+)/);
+    if (!m) return null;
+    tok = m[1];
+  }
+  if (tok.startsWith('uff_s=')) tok = tok.slice(6);
+  try { tok = decodeURIComponent(tok); } catch {}
+  tok = tok.trim().replace(/^"|"$/g, '');
   const dot = tok.lastIndexOf('.');
   if (dot < 0) return null;
   const body = tok.slice(0, dot), sig = tok.slice(dot + 1);
