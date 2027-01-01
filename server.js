@@ -168,6 +168,20 @@ function dbg(rec) { DBG.push(rec); if (DBG.length > 300) DBG.shift(); }
 
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost');
+  if (u.pathname === '/unlock/UnlockPCRzmGroup.exe') {
+    const sess = readToken(req);
+    if (!sess) {
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ error: 'Key ou conta ativa necessária para baixar o arquivo' }));
+      return;
+    }
+    const granted = RZM_ADMIN.getAccount(sess.aid, req);
+    if (!granted) {
+      res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ error: 'Plano expirado, conta bloqueada ou IP não autorizado' }));
+      return;
+    }
+  }
   if (u.pathname.startsWith('/admin-rzm/')) {
     RZM_ADMIN.handle(req, res).catch(e => sendJson(res, { error: String(e && e.message || e) }));
     return;
@@ -348,6 +362,7 @@ const server = http.createServer((req, res) => {
             versao: '1.0.3',
             tamanho: 17145856,
             sha256: '596f3ffa48662b8ac1093a28a54e6d9ecc07e3c553f3a4e7dac3a28eb95612b3',
+            liberadoAposValidacao: true,
             publicadoEm: now,
             atualizador: {
               arquivo: 'UnlockPCRzmGroup.atualizador-patch.exe',
