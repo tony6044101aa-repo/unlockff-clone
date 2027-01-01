@@ -13,6 +13,9 @@ const OWNER_SECRET = process.env.RZM_OWNER_SECRET || 'rzm-owner-change-me';
 fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
 function load() { try { return JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch { return { seq: 1000, accounts: {}, sessions: {}, activity: [] }; } }
 let DB = load();
+if (!DB.keys) DB.keys = {};
+if (!DB.activity) DB.activity = [];
+
 function save() { const tmp = DB_FILE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(DB, null, 2)); fs.renameSync(tmp, DB_FILE); }
 function now() { return Date.now(); }
 function randHex(n) { return crypto.randomBytes(n).toString('hex'); }
@@ -55,6 +58,31 @@ async function handle(req, res) {
   if (!p.startsWith('/admin-rzm/')) return false;
   if (!isOwner(req)) return serve(res, 401, { error: 'Autenticação do dono obrigatória' });
 
+  if (p === '/admin-rzm/keys' && req.method === 'GET') {
+    return serve(res, 200, { keys: Object.values(DB.keys).sort((a,b) => b.createdAt-a.createdAt), activity: DB.activity.slice(0,100) });
+  }
+  if (p === '/admin-rzm/keys/create' && req.method === 'POST') {
+    const b = await readBody(req);
+    const days = Math.max(1, Math.min(36500, parseInt(b.days, 10) || 30));
+    const count = Math.max(1, Math.min(100, parseInt(b.count, 10) || 1));
+    const boundAccountId = String(b.accountId || '').trim() || '';
+    const keys = [];
+    for (let i=0;i<count;i++) {
+      const seg = () => crypto.randomBytes(3).toString('hex').toUpperCase();
+      let key = `RZM-${seg()}-${seg()}-${seg()}`;
+      while (DB.keys[key]) key = `RZM-${seg()}-${seg()}-${seg()}`;
+      const k = { key, days, boundAccountId, active: true, used: false, usedBy: '', usedAt: null, createdAt: now(), createdIp: ipOf(req) };
+      DB.keys[key] = k; keys.push(k);
+    }
+    save(); logActivity({ t: now(), action: 'keys-create', count, days, ip: ipOf(req) });
+    return serve(res, 200, { keys });
+  }
+  if (p === '/admin-rzm/keys/delete' && req.method === 'POST') {
+    const b = await readBody(req); const key = String(b.key || '').toUpperCase().trim();
+    if (!key || !DB.keys[key]) return serve(res, 404, { error: 'Key não encontrada' });
+    delete DB.keys[key]; save(); logActivity({ t: now(), action: 'key-delete', key, ip: ipOf(req) });
+    return serve(res, 200, { ok:true });
+  }
   if (p === '/admin-rzm/accounts' && req.method === 'GET') {
     return serve(res, 200, { accounts: Object.values(DB.accounts).filter(a => !a.owner).map(publicAccount), activity: DB.activity.slice(0, 100) });
   }
@@ -105,4 +133,29 @@ async function handle(req, res) {
   return false;
 }
 
-module.exports = { handle, getAccount(accountId, req) { const a = Object.values(DB.accounts).find(x => x.accountId === String(accountId)); if (!a) return null; if (req) { a.lastSeenAt = now(); a.lastIp = ipOf(req); if (a.ip && a.ip !== a.lastIp) { logActivity({ t: now(), action: 'ip-blocked', accountId: a.accountId, ip: a.lastIp }); return null; } } if (!a.active || a.expiresAt <= now()) return null; save(); return a; }, publicAccount, DB_FILE };
+function useKey(key, accountId, req) {
+  key = String(key || '').toUpperCase().replace(/[^A-Z0-9]/g,'').trim();
+  // Accept RZM-XXXX-XXXX-XXXX and compact RZMXXXXXXXXXXXXX values.
+  let found = null;
+  for (const k of Object.values(DB.keys)) {
+    const compact = k.key.replace(/[^A-Z0-9]/g,'');
+    if (k.key === key || compact === key) { found = k; break; }
+  }
+  if (!found || !found.active) return { ok:false, error:'Key inválida ou desativada' };
+  if (found.used) return { ok:false, error:'Key já utilizada' };
+  if (found.boundAccountId && found.boundAccountId !== String(accountId)) return { ok:false, error:'Key vinculada a outro ID' };
+  const id = Object.values(DB.accounts).find(a => a.accountId === String(accountId))?.id || String(++DB.seq);
+  const t = now();
+  let a = DB.accounts[id];
+  if (!a) {
+    a = { id, accountId:String(accountId), label:'', owner:false, pass:hashPass('123456'), active:true, planStartedAt:t, expiresAt:t+found.days*864e5, days:found.days, ip:'', createdAt:t, lastSeenAt:t, lastIp:ipOf(req) };
+    DB.accounts[id] = a;
+  } else {
+    const base = Math.max(t,a.expiresAt||t); a.expiresAt=base+found.days*864e5; a.days=Math.max(0,Math.ceil((a.expiresAt-t)/864e5)); a.active=true; a.revokedAt=null;
+  }
+  found.used=true; found.usedBy=String(accountId); found.usedAt=t; found.usedIp=ipOf(req);
+  save(); logActivity({ t, action:'key-used', key:found.key, accountId:String(accountId), ip:ipOf(req), days:found.days });
+  return { ok:true, account:publicAccount(a), key:found.key };
+}
+
+module.exports = { handle, useKey, getAccount(accountId, req) { const a = Object.values(DB.accounts).find(x => x.accountId === String(accountId)); if (!a) return null; if (req) { a.lastSeenAt = now(); a.lastIp = ipOf(req); if (a.ip && a.ip !== a.lastIp) { logActivity({ t: now(), action: 'ip-blocked', accountId: a.accountId, ip: a.lastIp }); return null; } } if (!a.active || a.expiresAt <= now()) return null; save(); return a; }, publicAccount, DB_FILE };

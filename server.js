@@ -328,6 +328,11 @@ const server = http.createServer((req, res) => {
         return;
       }
       if (u.pathname.includes('me:renew') || u.pathname.includes('key:') || u.pathname.includes('renew') || u.pathname.includes('activate') || u.pathname.includes('redeem')) {
+        const suppliedKey = input.key || input.chave || input.renewKey || input.activateKey || '';
+        if (suppliedKey) {
+          const used = RZM_ADMIN.useKey(suppliedKey, accountId, req);
+          if (!used.ok) { sendJson(res, { data: { ok:false, error:used.error, accountId }, status:403 }); return; }
+        }
         finish({ data: { ok: true, accepted: true, accountId, plan: pj, session: sj } });
         return;
       }
