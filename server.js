@@ -9,7 +9,9 @@ const crypto = require('crypto');
 const PORT = process.env.PORT || 8787;
 const ROOT = path.join(__dirname, 'ffclone2');
 const HTML = fs.readFileSync(path.join(ROOT, 'perfil.html'), 'utf8');
+const ADMIN_HTML = fs.readFileSync(path.join(__dirname, 'admin-rzm.html'), 'utf8');
 const SECRET = process.env.CLONE_SECRET || 'unlockff-clone-local-secret-2026';
+const RZM_ADMIN = require('./rzm_admin_patch');
 const SESSION_MS = 12 * 60 * 60 * 1000;
 const PLAN_DAYS = 36500; // 100 years — plan never expires in practice
 
@@ -166,6 +168,10 @@ function dbg(rec) { DBG.push(rec); if (DBG.length > 300) DBG.shift(); }
 
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost');
+  if (u.pathname.startsWith('/admin-rzm/')) {
+    RZM_ADMIN.handle(req, res).catch(e => sendJson(res, { error: String(e && e.message || e) }));
+    return;
+  }
   if (u.pathname === '/unlock/__dbg') {
     sendJson(res, DBG);
     return;
@@ -204,7 +210,13 @@ const server = http.createServer((req, res) => {
       const isLogin = u.pathname.includes('auth:login');
 
       if (isLogin) {
-        sess = newSession(bodyAid || (sess && sess.aid) || '19344871908');
+        const accountId = bodyAid || (sess && sess.aid) || '19344871908';
+        const granted = RZM_ADMIN.getAccount(accountId, req);
+        if (!granted && accountId !== 'OWNER') {
+          sendJson(res, { data: { ok: false, error: 'Conta inexistente, revogada ou plano expirado', accountId }, status: 403 });
+          return;
+        }
+        sess = newSession(accountId);
         freshCookie = true;
       } else if (!sess) {
         sess = newSession(bodyAid || '19344871908');
@@ -391,6 +403,11 @@ const server = http.createServer((req, res) => {
     const ext = path.extname(file);
     res.writeHead(200, { 'Content-Type': types[ext] || 'application/octet-stream', 'Cache-Control': 'no-store' });
     res.end(fs.readFileSync(file));
+    return;
+  }
+  if (u.pathname === '/unlock/admin' || u.pathname === '/unlock/admin/') {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(ADMIN_HTML);
     return;
   }
   if (u.pathname === '/' || u.pathname.startsWith('/unlock') || u.pathname.includes('perfil')) {

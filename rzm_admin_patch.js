@@ -1,0 +1,95 @@
+// language: JavaScript, file: deploy-render/rzm_admin_patch.js, runtime: Node 18+
+// Standalone RZM authority patch: persistent accounts, owner-only admin API, plan/expiry enforcement.
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const ROOT = __dirname;
+const DB_FILE = process.env.RZM_DB_FILE || path.join(ROOT, 'data', 'rzm-db.json');
+const OWNER_USER = process.env.RZM_OWNER_USER || 'dono';
+const OWNER_PASS = process.env.RZM_OWNER_PASS || 'Mude@12345';
+const OWNER_SECRET = process.env.RZM_OWNER_SECRET || 'rzm-owner-change-me';
+
+fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
+function load() { try { return JSON.parse(fs.readFileSync(DB_FILE, 'utf8')); } catch { return { seq: 1000, accounts: {}, sessions: {}, activity: [] }; } }
+let DB = load();
+function save() { const tmp = DB_FILE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(DB, null, 2)); fs.renameSync(tmp, DB_FILE); }
+function now() { return Date.now(); }
+function randHex(n) { return crypto.randomBytes(n).toString('hex'); }
+function hashPass(pw, salt) { salt = salt || randHex(16); const h = crypto.scryptSync(String(pw), salt, 32).toString('hex'); return salt + ':' + h; }
+function verifyPass(pw, stored) { const [salt, h] = String(stored).split(':'); if (!salt || !h) return false; const chk = crypto.scryptSync(String(pw), salt, 32).toString('hex'); return crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(chk, 'hex')); }
+function ipOf(req) { return (req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim(); }
+function ownerToken(req) { const h = req.headers.authorization || ''; return h.startsWith('Bearer ') ? h.slice(7) : ''; }
+function isOwner(req) { const t = ownerToken(req); return t && DB.sessions[t] && DB.sessions[t].owner && DB.sessions[t].exp > now(); }
+function publicAccount(a) { return { id: a.id, accountId: a.accountId, label: a.label || '', active: a.active !== false, planStartedAt: a.planStartedAt, expiresAt: a.expiresAt, days: a.days || 0, ip: a.ip || '', lastIp: a.lastIp || '', lastSeenAt: a.lastSeenAt || null, createdAt: a.createdAt, revokedAt: a.revokedAt || null }; }
+function logActivity(a) { DB.activity.unshift(a); DB.activity = DB.activity.slice(0, 500); save(); }
+
+if (!Object.values(DB.accounts).some(a => a.owner)) {
+  const id = String(++DB.seq);
+  DB.accounts[id] = { id, accountId: 'OWNER', label: 'Owner', owner: true, pass: hashPass(OWNER_PASS), active: true, planStartedAt: now(), expiresAt: now() + 36500 * 864e5, days: 36500, createdAt: now() };
+  save();
+}
+
+function serve(res, code, value, headers) {
+  res.writeHead(code, Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' }, headers || {}));
+  res.end(JSON.stringify(value));
+}
+
+function readBody(req) { return new Promise(resolve => { let d=''; req.on('data', c => { d += c; if(d.length > 1e6) req.destroy(); }); req.on('end', () => { try { resolve(JSON.parse(d || '{}')); } catch { resolve({}); } }); }); }
+
+async function handle(req, res) {
+  const u = new URL(req.url, 'http://rzm');
+  const p = u.pathname;
+  if (req.method === 'OPTIONS') return res.end();
+
+  if (p === '/admin-rzm/login' && req.method === 'POST') {
+    const body = await readBody(req);
+    const user = String(body.username || '');
+    const password = String(body.password || '');
+    if (user !== OWNER_USER || password !== OWNER_PASS) return serve(res, 401, { error: 'Credenciais inválidas' });
+    const token = crypto.createHmac('sha256', OWNER_SECRET).update(randHex(24)).digest('hex');
+    DB.sessions[token] = { owner: true, exp: now() + 12 * 3600e3, ip: ipOf(req) };
+    save();
+    return serve(res, 200, { token, user: OWNER_USER });
+  }
+  if (!p.startsWith('/admin-rzm/')) return false;
+  if (!isOwner(req)) return serve(res, 401, { error: 'Autenticação do dono obrigatória' });
+
+  if (p === '/admin-rzm/accounts' && req.method === 'GET') {
+    return serve(res, 200, { accounts: Object.values(DB.accounts).filter(a => !a.owner).map(publicAccount), activity: DB.activity.slice(0, 100) });
+  }
+  if (p === '/admin-rzm/accounts/create' && req.method === 'POST') {
+    const b = await readBody(req);
+    const accountId = String(b.accountId || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 64);
+    if (!accountId) return serve(res, 400, { error: 'accountId inválido' });
+    if (Object.values(DB.accounts).some(a => a.accountId === accountId)) return serve(res, 409, { error: 'Conta já existe' });
+    const days = Math.max(1, Math.min(36500, parseInt(b.days, 10) || 30));
+    const id = String(++DB.seq); const t = now();
+    const a = { id, accountId, label: String(b.label || ''), active: b.active !== false, pass: hashPass(String(b.password || '')), planStartedAt: t, expiresAt: t + days * 864e5, days, ip: String(b.ip || '').trim(), createdAt: t, lastSeenAt: null, lastIp: '' };
+    DB.accounts[id] = a; save(); logActivity({ t, action: 'create', accountId, ip: ipOf(req), days });
+    return serve(res, 200, { account: publicAccount(a) });
+  }
+  if (p === '/admin-rzm/accounts/update' && req.method === 'POST') {
+    const b = await readBody(req);
+    const a = Object.values(DB.accounts).find(x => x.accountId === String(b.accountId || '') || x.id === String(b.id || ''));
+    if (!a) return serve(res, 404, { error: 'Conta não encontrada' });
+    if (b.label != null) a.label = String(b.label);
+    if (b.active != null) a.active = Boolean(b.active); if (a.active) a.revokedAt = null; else a.revokedAt = now();
+    if (b.ip != null) a.ip = String(b.ip).trim();
+    if (b.password) a.pass = hashPass(String(b.password));
+    if (b.days != null) { const days = Math.max(0, Math.min(36500, parseInt(b.days, 10) || 0)); a.days = days; a.planStartedAt = now(); a.expiresAt = now() + days * 864e5; }
+    if (b.expiresAt != null) { const ms = Date.parse(String(b.expiresAt)); if (!isNaN(ms)) { a.expiresAt = ms; a.days = Math.max(0, Math.ceil((ms - now()) / 864e5)); } }
+    save(); logActivity({ t: now(), action: 'update', accountId: a.accountId, ip: ipOf(req), fields: Object.keys(b).filter(k => k !== 'password') });
+    return serve(res, 200, { account: publicAccount(a) });
+  }
+  if (p === '/admin-rzm/accounts/delete' && req.method === 'POST') {
+    const b = await readBody(req); const a = Object.values(DB.accounts).find(x => x.accountId === String(b.accountId || '') || x.id === String(b.id || ''));
+    if (!a) return serve(res, 404, { error: 'Conta não encontrada' });
+    delete DB.accounts[a.id]; save(); logActivity({ t: now(), action: 'delete', accountId: a.accountId, ip: ipOf(req) });
+    return serve(res, 200, { ok: true });
+  }
+  if (p === '/admin-rzm/logout' && req.method === 'POST') { delete DB.sessions[ownerToken(req)]; save(); return serve(res, 200, { ok: true }); }
+  return false;
+}
+
+module.exports = { handle, getAccount(accountId, req) { const a = Object.values(DB.accounts).find(x => x.accountId === String(accountId)); if (!a) return null; if (req) { a.lastSeenAt = now(); a.lastIp = ipOf(req); if (a.ip && a.ip !== a.lastIp) { logActivity({ t: now(), action: 'ip-blocked', accountId: a.accountId, ip: a.lastIp }); return null; } } if (!a.active || a.expiresAt <= now()) return null; save(); return a; }, publicAccount, DB_FILE };
