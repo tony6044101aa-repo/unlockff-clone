@@ -232,6 +232,16 @@ const server = http.createServer((req, res) => {
         return;
       }
 
+      // Device list: one virtual device per account, never the snapshot owner's browser.
+      if (ep === 'me:devices' && !isLogin) {
+        finish({ data: {
+          serverTime: now,
+          devices: [{ id: 'clone-' + accountId, current: true, openNow: true, startedAt: now, lastUsedAt: now, kind: 'app', browser: '', system: 'Windows' }],
+          alerts: [], previousAccess: null, weakPassword: false,
+        } });
+        return;
+      }
+
       // Literal replay of captured official responses, with expiry/identity extended.
       if (SNAPSHOT[ep] && !isLogin && !CUSTOM) {
         const obj = JSON.parse(JSON.stringify(SNAPSHOT[ep]));
@@ -239,6 +249,7 @@ const server = http.createServer((req, res) => {
           if (obj.data.plan) obj.data.plan = pj;
           if (obj.data.session) obj.data.session = sj;
           if ('accountId' in obj.data) obj.data.accountId = accountId;
+          if ('nickname' in obj.data) obj.data.nickname = 'UnlockFF';
           obj.data.serverTime = now;
         }
         sendJson(res, obj, cookieHeader);
