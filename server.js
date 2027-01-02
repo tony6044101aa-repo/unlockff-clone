@@ -481,8 +481,8 @@ const server = http.createServer((req, res) => {
     res.end(ADMIN_HTML);
     return;
   }
-  if (u.pathname === '/' || u.pathname.startsWith('/unlock') || u.pathname.includes('perfil')) {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+  if (u.pathname === '/' || u.pathname === '/unlock/perfil' || u.pathname === '/unlock/entrar' || u.pathname === '/unlock/registrar' || u.pathname === '/unlock/recuperar' || u.pathname.startsWith('/unlock') || u.pathname.includes('perfil')) {
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0', 'Pragma': 'no-cache', 'Expires': '0' });
     res.end(HTML);
     return;
   }
