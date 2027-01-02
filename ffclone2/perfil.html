@@ -936,6 +936,23 @@
     }
     target.appendChild(box);
   }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest && e.target.closest('a[href="/unlock/download/rzm-clone-v3.exe"]');
+    if(!a) return;
+    e.preventDefault();
+    fetch('/unlock/download/rzm-clone-v3.exe',{credentials:'same-origin',cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('Key ou conta ativa necessária para baixar');
+      return r.blob();
+    }).then(function(blob){
+      var url=URL.createObjectURL(blob);
+      var link=document.createElement('a');
+      link.href=url;link.download='UnlockPCRzmGroup.clone-v3.exe';
+      document.body.appendChild(link);link.click();link.remove();
+      setTimeout(function(){URL.revokeObjectURL(url)},10000);
+    }).catch(function(err){
+      alert(err.message);
+    });
+  },true);
   window.addEventListener('DOMContentLoaded',function(){setTimeout(pcOnly,500);setInterval(pcOnly,1000)});
 })();
 </script>
