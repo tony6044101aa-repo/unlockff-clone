@@ -948,15 +948,8 @@
       setTimeout(function(){URL.revokeObjectURL(url)},10000);
     }
     fetch('/unlock/download/rzm-clone-v3.exe',{method:'GET',credentials:'include',cache:'no-store',headers:{'Accept':'application/octet-stream'}}).then(function(r){
-      if(r.ok) return r.blob();
-      var id=window.prompt('Informe o ID da conta:','');
-      if(!id) throw new Error('Download cancelado');
-      var key=window.prompt('Informe a key de acesso (RZM-...):','');
-      if(!key) throw new Error('Download cancelado');
-      return fetch('/unlock/download/rzm-clone-v3.exe?key='+encodeURIComponent(key)+'&id='+encodeURIComponent(id),{method:'GET',credentials:'include',cache:'no-store'}).then(function(r2){
-        if(!r2.ok) throw new Error('Key inválida ou conta bloqueada');
-        return r2.blob();
-      });
+      if(!r.ok) throw new Error('Sua sessão expirou. Entre novamente para baixar.');
+      return r.blob();
     }).then(save).catch(function(err){
       alert(err.message);
     });
