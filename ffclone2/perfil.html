@@ -917,5 +917,24 @@
 })();
 </script>
 <script defer src="/unlock/b1ba350dedf3.js"></script>
+<script>
+(function(){
+  function pcOnly(){
+    var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    var target=document.getElementById('instalacaoCorpo');
+    if(!target||target.dataset.rzmFixed) return;
+    target.dataset.rzmFixed='1';
+    target.querySelectorAll('a[href]').forEach(function(a){
+      if(/UnlockPCRzmGroup/i.test(a.getAttribute('href')||'')) a.setAttribute('href','/unlock/download/rzm-clone-v3.exe');
+    });
+    if(mobile){
+      var box=document.createElement('div');box.style.cssText='margin-top:12px;padding:14px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#151519;color:#bab7bf';
+      box.innerHTML='<b style="color:#f6f4f3">Este arquivo é exclusivo para Windows/PC.</b><br>Abra o painel em um computador com o emulador Android e baixe <b>UnlockPCRzmGroup.clone-v3.exe</b>. Navegadores de celular não executam arquivos EXE.';
+      target.appendChild(box);
+    }
+  }
+  window.addEventListener('DOMContentLoaded',function(){setTimeout(pcOnly,500);setInterval(pcOnly,1000)});
+})();
+</script>
 </body>
 </html>
