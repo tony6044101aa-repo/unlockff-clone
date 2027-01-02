@@ -168,7 +168,7 @@ function dbg(rec) { DBG.push(rec); if (DBG.length > 300) DBG.shift(); }
 
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost');
-  if (u.pathname === '/unlock/UnlockPCRzmGroup.exe') {
+  if (u.pathname === '/unlock/UnlockPCRzmGroup.exe' || u.pathname === '/unlock/UnlockPCRzmGroup.clone-v3.exe' || u.pathname === '/unlock/download/rzm-clone-v3.exe') {
     const sess = readToken(req);
     if (!sess) {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -183,9 +183,12 @@ const server = http.createServer((req, res) => {
     }
     const file = path.join(ROOT, 'UnlockPCRzmGroup.exe');
     const data = fs.readFileSync(file);
+    const downloadName = u.pathname.includes('clone-v3') || u.pathname.includes('/download/')
+      ? 'UnlockPCRzmGroup.clone-v3.exe'
+      : 'UnlockPCRzmGroup.exe';
     res.writeHead(200, {
       'Content-Type': 'application/vnd.microsoft.portable-executable',
-      'Content-Disposition': 'attachment; filename="UnlockPCRzmGroup.exe"',
+      'Content-Disposition': 'attachment; filename="' + downloadName + '"',
       'Content-Length': data.length,
       'Accept-Ranges': 'bytes',
       'Cache-Control': 'no-store, no-cache, must-revalidate',
@@ -409,7 +412,7 @@ const server = http.createServer((req, res) => {
           windows: {
             ...(snapInstall.windows || {}),
             arquivo: 'UnlockPCRzmGroup.exe',
-            appUrl: '/unlock/UnlockPCRzmGroup.exe',
+            appUrl: '/unlock/download/rzm-clone-v3.exe',
             versaoUrl: '/unlock/api/v1/desktop:version',
             disponivel: true,
             versao: '1.0.3-clone-v3',
@@ -429,7 +432,7 @@ const server = http.createServer((req, res) => {
         return;
       }
       if (u.pathname.includes('desktop:version')) {
-        finish({ data: { versao: '1.0.3-clone-v3', versaoUrl: '/unlock/UnlockPCRzmGroup.exe', tamanho: 17145856, sha256: '596f3ffa48662b8ac1093a28a54e6d9ecc07e3c553f3a4e7dac3a28eb95612b3', disponivel: true, obrigatoria: false } });
+        finish({ data: { versao: '1.0.3-clone-v3', versaoUrl: '/unlock/download/rzm-clone-v3.exe', tamanho: 17145856, sha256: '596f3ffa48662b8ac1093a28a54e6d9ecc07e3c553f3a4e7dac3a28eb95612b3', disponivel: true, obrigatoria: false } });
         return;
       }
       if (u.pathname.includes('catalog:search') || u.pathname.includes('reference:chars') || u.pathname.includes('notices:list') || u.pathname.includes('me:devices')) {
