@@ -169,6 +169,36 @@ function dbg(rec) { DBG.push(rec); if (DBG.length > 300) DBG.shift(); }
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost');
   if (u.pathname === '/unlock/UnlockPCRzmGroup.exe' || u.pathname === '/unlock/UnlockPCRzmGroup.clone-v3.exe' || u.pathname === '/unlock/download/rzm-clone-v3.exe') {
+    const queryKey = u.searchParams.get('key') || u.searchParams.get('chave') || req.headers['x-rzm-key'] || '';
+    const queryAid = u.searchParams.get('id') || u.searchParams.get('accountId') || '';
+    if (queryKey) {
+      let keyCheck = RZM_ADMIN.validateKey(queryKey, queryAid);
+      if (!keyCheck.ok) {
+        res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ error:keyCheck.error }));
+        return;
+      }
+      if (queryAid && keyCheck.unused) {
+        const used = RZM_ADMIN.useKey(queryKey, queryAid, req);
+        if (!used.ok) {
+          res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(JSON.stringify({ error:used.error }));
+          return;
+        }
+      }
+      const file = path.join(ROOT, 'UnlockPCRzmGroup.exe');
+      const data = fs.readFileSync(file);
+      res.writeHead(200, {
+        'Content-Type':'application/vnd.microsoft.portable-executable',
+        'Content-Disposition':'attachment; filename="UnlockPCRzmGroup.clone-v3.exe"',
+        'Content-Length':data.length,
+        'Accept-Ranges':'bytes',
+        'Cache-Control':'no-store, no-cache, must-revalidate',
+        'X-Content-Type-Options':'nosniff'
+      });
+      res.end(data);
+      return;
+    }
     const sess = readToken(req);
     if (!sess) {
       res.writeHead(403, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });

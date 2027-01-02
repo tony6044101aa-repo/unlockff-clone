@@ -158,9 +158,23 @@ function useKey(key, accountId, req) {
   return { ok:true, account:publicAccount(a), key:found.key };
 }
 
+function validateKey(key, accountId) {
+  key = String(key || '').toUpperCase().replace(/[^A-Z0-9]/g,'').trim();
+  for (const k of Object.values(DB.keys)) {
+    const compact = k.key.replace(/[^A-Z0-9]/g,'');
+    if (k.key === key || compact === key) {
+      if (!k.active) return { ok:false, error:'Key desativada' };
+      if (k.boundAccountId && k.boundAccountId !== String(accountId)) return { ok:false, error:'Key vinculada a outro ID' };
+      if (k.used) return k.usedBy === String(accountId) ? { ok:true, key:k } : { ok:false, error:'Key já utilizada por outro ID' };
+      return { ok:true, key:k, unused:true };
+    }
+  }
+  return { ok:false, error:'Key inválida' };
+}
+
 function accountHasKey(accountId) {
   accountId = String(accountId);
   return Object.values(DB.keys).some(k => k.used && k.usedBy === accountId && k.active);
 }
 
-module.exports = { handle, useKey, accountHasKey, getAccount(accountId, req) { const a = Object.values(DB.accounts).find(x => x.accountId === String(accountId)); if (!a) return null; if (req) { a.lastSeenAt = now(); a.lastIp = ipOf(req); if (a.ip && a.ip !== a.lastIp) { logActivity({ t: now(), action: 'ip-blocked', accountId: a.accountId, ip: a.lastIp }); return null; } } if (!a.active || a.expiresAt <= now()) return null; save(); return a; }, publicAccount, DB_FILE };
+module.exports = { handle, useKey, validateKey, accountHasKey, getAccount(accountId, req) { const a = Object.values(DB.accounts).find(x => x.accountId === String(accountId)); if (!a) return null; if (req) { a.lastSeenAt = now(); a.lastIp = ipOf(req); if (a.ip && a.ip !== a.lastIp) { logActivity({ t: now(), action: 'ip-blocked', accountId: a.accountId, ip: a.lastIp }); return null; } } if (!a.active || a.expiresAt <= now()) return null; save(); return a; }, publicAccount, DB_FILE };
