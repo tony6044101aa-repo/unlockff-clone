@@ -23,7 +23,18 @@ function hashPass(pw, salt) { salt = salt || randHex(16); const h = crypto.scryp
 function verifyPass(pw, stored) { const [salt, h] = String(stored).split(':'); if (!salt || !h) return false; const chk = crypto.scryptSync(String(pw), salt, 32).toString('hex'); return crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(chk, 'hex')); }
 function ipOf(req) { return (req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.socket.remoteAddress || '').split(',')[0].trim(); }
 function ownerToken(req) { const h = req.headers.authorization || ''; return h.startsWith('Bearer ') ? h.slice(7) : ''; }
-function isOwner(req) { const t = ownerToken(req); return t && DB.sessions[t] && DB.sessions[t].owner && DB.sessions[t].exp > now(); }
+function validOwnerToken(t) {
+  if (!t || typeof t !== 'string') return false;
+  const body = t.split('.')[0], sig = t.split('.')[1];
+  if (!body || !sig) return false;
+  const expected = crypto.createHmac('sha256', OWNER_SECRET).update(body).digest('base64url');
+  if (sig !== expected) return false;
+  try {
+    const s = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'));
+    return s.owner === OWNER_USER && s.exp > now();
+  } catch { return false; }
+}
+function isOwner(req) { return validOwnerToken(ownerToken(req)); }
 function publicAccount(a) { return { id: a.id, accountId: a.accountId, label: a.label || '', active: a.active !== false, planStartedAt: a.planStartedAt, expiresAt: a.expiresAt, days: a.days || 0, ip: a.ip || '', lastIp: a.lastIp || '', lastSeenAt: a.lastSeenAt || null, createdAt: a.createdAt, revokedAt: a.revokedAt || null }; }
 function logActivity(a) { DB.activity.unshift(a); DB.activity = DB.activity.slice(0, 500); save(); }
 
@@ -50,9 +61,9 @@ async function handle(req, res) {
     const user = String(body.username || '');
     const password = String(body.password || '');
     if (user !== OWNER_USER || password !== OWNER_PASS) return serve(res, 401, { error: 'Credenciais inválidas' });
-    const token = crypto.createHmac('sha256', OWNER_SECRET).update(randHex(24)).digest('hex');
-    DB.sessions[token] = { owner: true, exp: now() + 12 * 3600e3, ip: ipOf(req) };
-    save();
+    const sess = { owner: OWNER_USER, iat: now(), exp: now() + 7 * 24 * 3600e3, ip: ipOf(req) };
+    const tokBody = Buffer.from(JSON.stringify(sess)).toString('base64url');
+    const token = tokBody + '.' + crypto.createHmac('sha256', OWNER_SECRET).update(tokBody).digest('base64url');
     return serve(res, 200, { token, user: OWNER_USER });
   }
   if (!p.startsWith('/admin-rzm/')) return false;

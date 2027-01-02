@@ -160,7 +160,10 @@ function headers(){return {'Content-Type':'application/json','Cache-Control':'no
 async function request(path,{method='GET',body}={}){
  const res=await fetch(API+path,{method,headers:headers(),cache:'no-store',credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body)});
  let data={};try{data=await res.json()}catch{}
- if(!res.ok)throw Object.assign(new Error(data.message||data.error||`Falha HTTP ${res.status}`),{status:res.status});
+ if(!res.ok){
+  if(res.status===401 && path!=='/login'){ sessionExpired(); throw new Error('Sessão expirada. Entre novamente.'); }
+  throw Object.assign(new Error(data.message||data.error||`Falha HTTP ${res.status}`),{status:res.status});
+ }
  return data;
 }
 function setAppError(message){$('appError').textContent=message;show('appError',!!message);}
