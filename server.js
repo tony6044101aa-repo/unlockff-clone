@@ -181,6 +181,19 @@ const server = http.createServer((req, res) => {
       res.end(JSON.stringify({ error: 'Plano expirado, conta bloqueada ou IP não autorizado' }));
       return;
     }
+    const file = path.join(ROOT, 'UnlockPCRzmGroup.exe');
+    const data = fs.readFileSync(file);
+    res.writeHead(200, {
+      'Content-Type': 'application/vnd.microsoft.portable-executable',
+      'Content-Disposition': 'attachment; filename="UnlockPCRzmGroup.exe"',
+      'Content-Length': data.length,
+      'Accept-Ranges': 'bytes',
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'Content-Security-Policy': "default-src 'none'",
+      'X-Content-Type-Options': 'nosniff',
+    });
+    res.end(data);
+    return;
   }
   if (u.pathname.startsWith('/admin-rzm/')) {
     RZM_ADMIN.handle(req, res).catch(e => sendJson(res, { error: String(e && e.message || e) }));
