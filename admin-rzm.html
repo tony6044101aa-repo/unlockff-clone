@@ -35,5 +35,5 @@ async function toggleAccount(id,active){await api('accounts/update',{accountId:i
 async function createAccount(){const accountId=$('accountId').value.trim(),label=$('label').value.trim(),days=Number($('days').value),ip=$('ip').value.trim();await api('accounts/create',{accountId,label,days,ip});await refresh()}
 async function logout(){localStorage.removeItem('rzm_owner_token');sessionStorage.removeItem('rzm_owner_token');TOKEN='';showLogin()}
 document.getElementById('loginBtn').onclick=login;document.getElementById('pass').onkeydown=e=>{if(e.key==='Enter')login()};
-(async()=>{if(TOKEN){try{await api('accounts');showApp();await refresh()}catch(e){showApp()}}})()
+(async()=>{if(TOKEN){try{await api('accounts');showApp();await refresh()}catch(e){localStorage.removeItem('rzm_owner_token');sessionStorage.removeItem('rzm_owner_token');TOKEN='';showLogin()}}else{showLogin()}})()
 </script></body></html>
