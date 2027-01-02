@@ -927,12 +927,14 @@
     target.querySelectorAll('a[href]').forEach(function(a){
       if(/UnlockPCRzmGroup/i.test(a.getAttribute('href')||'')) a.setAttribute('href','/unlock/download/rzm-clone-v3.exe');
     });
+    target.innerHTML='';
+    var box=document.createElement('div');box.style.cssText='margin-top:12px;padding:14px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#151519;color:#bab7bf';
     if(mobile){
-      target.innerHTML='';
-      var box=document.createElement('div');box.style.cssText='margin-top:12px;padding:14px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#151519;color:#bab7bf';
-      box.innerHTML='<b style="color:#f6f4f3">Download disponível somente no PC</b><br>O arquivo é um EXE de Windows e não pode ser executado por navegador de celular. Abra este painel em um computador com o emulador Android e use <b>UnlockPCRzmGroup.clone-v3.exe</b>.';
-      target.appendChild(box);
+      box.innerHTML='<b style="color:#f6f4f3">App RZM para Android</b><br>Baixe o APK pelo painel. Envie o arquivo para o seu computador se quiser instalar em emulador/PC.<br><a class="botao botao--primario" style="margin-top:12px;width:100%" href="/unlock/download/rzm-mobile-v1.apk">Baixar RZM-Mobile-v1.apk</a>';
+    }else{
+      box.innerHTML='<b style="color:#f6f4f3">Aplicativos RZM</b><br><a class="botao botao--primario" style="margin-top:12px;margin-right:8px" href="/unlock/download/rzm-clone-v3.exe">Baixar clone-v3.exe</a><a class="botao botao--contorno" style="margin-top:12px" href="/unlock/download/rzm-mobile-v1.apk">Baixar APK mobile</a>';
     }
+    target.appendChild(box);
   }
   window.addEventListener('DOMContentLoaded',function(){setTimeout(pcOnly,500);setInterval(pcOnly,1000)});
 })();
