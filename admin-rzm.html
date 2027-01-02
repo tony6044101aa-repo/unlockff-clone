@@ -134,7 +134,7 @@ td.actions-cell{white-space:nowrap}
   </section>
   <section class="section">
    <div class="section-head"><h2>Chaves</h2><span id="keyCount" class="muted"></span></div>
-   <div class="toolbar"><input id="keySearch" placeholder="Buscar chave"><button id="reloadKeys" type="button">Recarregar</button></div>
+   <div class="toolbar"><input id="keySearch" placeholder="Buscar chave"><button id="copyAllKeys" type="button" class="primary">Copiar todas</button><button id="reloadKeys" type="button">Recarregar</button></div>
    <div id="keysTable" class="table-wrap"></div><div id="keysCards" class="table-cards"></div>
   </section>
   <section class="section card">
@@ -222,6 +222,12 @@ $('loginForm').addEventListener('submit',async e=>{
 });
 $('logoutBtn').addEventListener('click',()=>{localStorage.removeItem(TOKEN_KEY);state.token='';state.accounts=[];state.keys=[];$('loginForm').reset();setMode('login');});
 $('refreshBtn').addEventListener('click',loadAll);$('reloadAccounts').addEventListener('click',loadAll);$('reloadKeys').addEventListener('click',loadAll);
+$('copyAllKeys').addEventListener('click',async()=>{
+ const list=state.keys.map(k=>String(pick(k,'key','code'))).filter(x=>x&&x!=='—');
+ if(!list.length){toast('Nenhuma key para copiar.');return;}
+ const text=list.join('\n');
+ try{await navigator.clipboard.writeText(text);toast(list.length+' key(s) copiada(s).');}catch{const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();toast(list.length+' key(s) copiada(s).');}
+});
 $('accountSearch').addEventListener('input',renderAccounts);$('keySearch').addEventListener('input',renderKeys);
 $('createAccountForm').addEventListener('submit',async e=>{
  e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');setBusy(b,true,'Criando…');
