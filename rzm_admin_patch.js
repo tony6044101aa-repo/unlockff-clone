@@ -6,8 +6,8 @@ const crypto = require('crypto');
 
 const ROOT = __dirname;
 const DB_FILE = process.env.RZM_DB_FILE || path.join(ROOT, 'data', 'rzm-db.json');
-const OWNER_USER = process.env.RZM_OWNER_USER || 'dono';
-const OWNER_PASS = process.env.RZM_OWNER_PASS || 'Mude@12345';
+const OWNER_USER = process.env.RZM_OWNER_USER || 'marconista2301@gmail.com';
+const OWNER_PASS = process.env.RZM_OWNER_PASS || 'Maoli121523#';
 const OWNER_SECRET = process.env.RZM_OWNER_SECRET || 'rzm-owner-change-me';
 
 fs.mkdirSync(path.dirname(DB_FILE), { recursive: true });
