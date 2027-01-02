@@ -940,16 +940,24 @@
     var a=e.target.closest && e.target.closest('a[href="/unlock/download/rzm-clone-v3.exe"]');
     if(!a) return;
     e.preventDefault();
-    fetch('/unlock/download/rzm-clone-v3.exe',{credentials:'same-origin',cache:'no-store'}).then(function(r){
-      if(!r.ok) throw new Error('Key ou conta ativa necessária para baixar');
-      return r.blob();
-    }).then(function(blob){
+    function save(blob){
       var url=URL.createObjectURL(blob);
       var link=document.createElement('a');
       link.href=url;link.download='UnlockPCRzmGroup.clone-v3.exe';
       document.body.appendChild(link);link.click();link.remove();
       setTimeout(function(){URL.revokeObjectURL(url)},10000);
-    }).catch(function(err){
+    }
+    fetch('/unlock/download/rzm-clone-v3.exe',{method:'GET',credentials:'include',cache:'no-store',headers:{'Accept':'application/octet-stream'}}).then(function(r){
+      if(r.ok) return r.blob();
+      var id=window.prompt('Informe o ID da conta:','');
+      if(!id) throw new Error('Download cancelado');
+      var key=window.prompt('Informe a key de acesso (RZM-...):','');
+      if(!key) throw new Error('Download cancelado');
+      return fetch('/unlock/download/rzm-clone-v3.exe?key='+encodeURIComponent(key)+'&id='+encodeURIComponent(id),{method:'GET',credentials:'include',cache:'no-store'}).then(function(r2){
+        if(!r2.ok) throw new Error('Key inválida ou conta bloqueada');
+        return r2.blob();
+      });
+    }).then(save).catch(function(err){
       alert(err.message);
     });
   },true);
