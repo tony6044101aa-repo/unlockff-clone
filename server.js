@@ -168,7 +168,7 @@ function dbg(rec) { DBG.push(rec); if (DBG.length > 300) DBG.shift(); }
 
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost');
-  if (u.pathname === '/unlock/UnlockPCRzmGroup.exe' || u.pathname === '/unlock/UnlockPCRzmGroup.clone-v3.exe' || u.pathname === '/unlock/download/rzm-clone-v3.exe') {
+  if (u.pathname === '/unlock/RZM-Mobile-v1.apk' || u.pathname === '/unlock/UnlockPCRzmGroup.exe' || u.pathname === '/unlock/UnlockPCRzmGroup.clone-v3.exe' || u.pathname === '/unlock/download/rzm-clone-v3.exe') {
     const queryKey = u.searchParams.get('key') || u.searchParams.get('chave') || req.headers['x-rzm-key'] || '';
     const queryAid = u.searchParams.get('id') || u.searchParams.get('accountId') || '';
     if (queryKey) {
@@ -211,13 +211,16 @@ const server = http.createServer((req, res) => {
       res.end(JSON.stringify({ error: 'Plano expirado, conta bloqueada ou IP não autorizado' }));
       return;
     }
-    const file = path.join(ROOT, 'UnlockPCRzmGroup.exe');
+    const mobileApk = u.pathname === '/unlock/RZM-Mobile-v1.apk';
+    const file = mobileApk ? path.join(ROOT, 'RZM-Mobile-v1.apk') : path.join(ROOT, 'UnlockPCRzmGroup.exe');
     const data = fs.readFileSync(file);
-    const downloadName = u.pathname.includes('clone-v3') || u.pathname.includes('/download/')
-      ? 'UnlockPCRzmGroup.clone-v3.exe'
-      : 'UnlockPCRzmGroup.exe';
+    const downloadName = mobileApk
+      ? 'RZM-Mobile-v1.apk'
+      : (u.pathname.includes('clone-v3') || u.pathname.includes('/download/')
+        ? 'UnlockPCRzmGroup.clone-v3.exe'
+        : 'UnlockPCRzmGroup.exe');
     res.writeHead(200, {
-      'Content-Type': 'application/vnd.microsoft.portable-executable',
+      'Content-Type': mobileApk ? 'application/vnd.android.package-archive' : 'application/vnd.microsoft.portable-executable',
       'Content-Disposition': 'attachment; filename="' + downloadName + '"',
       'Content-Length': data.length,
       'Accept-Ranges': 'bytes',
@@ -459,6 +462,10 @@ const server = http.createServer((req, res) => {
             dominios: ['version.ggwhitehawk.com', 'version.common.redflamenco.com', 'loginbp.ggpolarbear.com', 'loginbp.ppmainecoonghj.com', 'client.us.freefiremobile.com'],
           },
         } });
+        return;
+      }
+      if (u.pathname.includes('mobile:version')) {
+        finish({ data: { versao: '1.0.0', versaoUrl: '/unlock/RZM-Mobile-v1.apk', tamanho: 6122686, sha256: 'f52d3e9c1eb6d1994154515688c345b218affedb4d2267263d3fa9239fd7f82c', disponivel: true, obrigatoria: false } });
         return;
       }
       if (u.pathname.includes('desktop:version')) {
