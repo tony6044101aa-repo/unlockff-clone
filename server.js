@@ -471,7 +471,7 @@ const server = http.createServer((req, res) => {
         return;
       }
       if (u.pathname.includes('mobile:version')) {
-        finish({ data: { versao: '1.0.0', versaoUrl: '/unlock/download/rzm-mobile-v1.apk', tamanho: 7146184, sha256: '5c0f891a2ff797eeb33b62ef0e6ccc73f04f5ac8b53ca4cb507a6e24ce72851c', disponivel: true, obrigatoria: false } });
+        finish({ data: { versao: '1.0.0', versaoUrl: '/unlock/download/rzm-mobile-v1.apk', tamanho: 7146184, sha256: '687b8d7a90db2dc3ccdb0a474c9f4698da61cdd553e6787e0c864651dcf18177', disponivel: true, obrigatoria: false } });
         return;
       }
       if (u.pathname.includes('desktop:version')) {
