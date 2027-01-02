@@ -1,50 +1,263 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08080a"><title>Rzm · Administração</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>RZM • Administração</title>
 <style>
-:root{--bg:#08080a;--card:#151519;--line:#34343b;--text:#f6f4f3;--muted:#aaa6b2;--red:#dc1428;--green:#5ccf8b}*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px}.hide{display:none!important}.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);background:#08080a}.brand{display:flex;align-items:center;gap:10px}.mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#f41e30,#a80f20);display:grid;place-items:center;font-weight:700}.brand-name{font-weight:700}.brand-name span{color:var(--red)}.login-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}.login-card{width:min(390px,100%);padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--card)}.login-card h1{text-align:center;font-size28px;margin:0 0 18px}.brand-login{text-align:center;font-size18px;font-weight700;margin-bottom12px}.brand-login span{color:var(--red)}.field{display:flex;flex-direction:column;gap6px;margin-top12px}.field label{color:var(--muted);font-size13px}.field input{width100%;height48px;padding0 12px;border1.5px solid var(--line);border-radius10px;background:#0c0c0f;color:var(--text);font:inherit}.btn{min-height46px;border1px solid var(--red);border-radius10px;background:var(--red);color:#fff;font:inherit;font-weight700;padding0 14px}.btn.ghost{border-color:var(--line);background:#222227}.login-card .btn{width100%;margin-top16px}.error{min-height18px;text-align:center;color:#ff747a;margin10px0 0}.wrap{max-width1180px;margin0 auto;padding12px}.heading{text-align:center;margin6px0 12px}.stats{display:grid;grid-template-columnsrepeat(2,minmax(0,1fr));gap8px}.stat,.card{border1px solid var(--line);border-radius14px;background:var(--card)}.stat{padding12px}.stat span{display:block;color:var(--muted);font-size12px}.stat strong{display:block;font-size26px;margin-top4px}.card{margin-top10px;padding14px}.card h2{margin0 0 10px}.grid{display:grid;grid-template-columns1fr;gap8px}.grid input{width100%;height48px;padding0 12px;border1.5px solid var(--line);border-radius10px;background:#0c0c0f;color:var(--text);font:inherit}.card>.btn{width100%;margin-top12px}.tablewrap{overflow:auto}.tablewrap table{width100%;min-width760px;border-collapse:collapse}.tablewrap th,.tablewrap td{padding10px;border-bottom1px solid var(--line);text-align:left}.tablewrap th{color:var(--muted);font-size12px}.small{min-height34px;padding0 10px}.activity{color:var(--muted);font-size12px}@media(min-width:621px){.stats{grid-template-columnsrepeat(4,minmax(0,1fr))}.grid{grid-template-columnsrepeat(4,minmax(0,1fr))}}@media(max-width:620px){.wrap{padding10px}.stats{gap8px}.card{border-radius12px;padding12px}.grid{grid-template-columns1fr}.tablewrap thead{display:none}.tablewrap{overflowvisible}.tablewrap tbody{displaygrid;gap8px}.tablewrap tr{displaygrid;grid-template-columnsrepeat(2,minmax(0,1fr));gap6px;border1px solid var(--line);border-radius12px;padding10px}.tablewrap td{border0;padding4px 6px}}
-pe html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08080a"><title>Rzm · Administração</title>
-<style>
-@font-face{font-family:Painel;src:url(/unlock/da70aba9b945.woff2) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:Painel;src:url(/unlock/b609484ed32d.woff2) format('woff2');font-weight:700;font-display:swap}
-:root{--bg:#08080a;--card:#151519;--line:#34343b;--text:#f6f4f3;--muted:#aaa6b2;--red:#dc1428;--green:#5ccf8b}
-*{box-sizing:border-box}html,body{min-height:100%;margin:0}body{background:var(--bg);color:var(--text);font-family:Painel,system-ui,sans-serif;font-size:15px}.hide{display:none!important}
-.topbar{height:58px;position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid var(--line);background:rgba(8,8,10,.96)}.brand{display:flex;align-items:center;gap:10px}.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#f41e30,#a80f20);font-weight:700}.brand-name{font-size:18px;font-weight:700}.brand-name span{color:var(--red)}
-.login-screen{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px 16px;background:var(--bg)}.login-card{width:min(390px,100%);padding:24px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 20px 60px #000}.login-brand{text-align:center;font-size:18px;font-weight:700;margin-bottom:10px}.login-brand span{color:var(--red)}.login-card h1{text-align:center;font-size:28px;margin:0 0 18px}
-.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}.field label{color:var(--muted);font-size:13px}.field input{width:100%;height:48px;padding:0 12px;border:1.5px solid var(--line);border-radius:10px;background:#0c0c0f;color:var(--text);font:inherit;outline:none}
-.btn{min-height:46px;border:1px solid var(--red);border-radius:10px;background:var(--red);color:#fff;font:inherit;font-weight:700;padding:0 14px}.btn.ghost{border-color:var(--line);background:#222227}.small{min-height:34px;padding:0 10px}.login-card .btn{width:100%;margin-top:16px}.error{min-height:18px;text-align:center;color:#ff747a;margin:10px 0 0}
-.wrap{max-width:1180px;margin:0 auto;padding:12px}.heading{text-align:center;margin:6px 0 12px}.heading h1{margin:0}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat,.card{border:1px solid var(--line);border-radius:14px;background:var(--card)}.stat{padding:12px}.stat span{display:block;color:var(--muted);font-size12px}.stat strong{display:block;font-size26px;margin-top4px}.card{margin-top10px;padding14px}.card h2{margin0 0 10px}.grid{display:grid;grid-template-columns:1fr;gap8px}.grid input{width100%;height48px;padding0 12px;border1.5px solid var(--line);border-radius10px;background:#0c0c0f;color:var(--text);font:inherit}.card>.btn{width100%;margin-top12px}.tablewrap{overflow:auto}.tablewrap table{width100%;min-width760px;border-collapse:collapse}.tablewrap th,.tablewrap td{padding10px;border-bottom1px solid var(--line);text-align:left}.tablewrap th{color:var(--muted);font-size12px}.actions{display:flex;flex-wrap:wrap;gap6px}.actions .btn{width:auto}
-@media(min-width:621px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.login-screen{grid-template-columns:minmax(0,1fr) 420px}.login-screen .login-card{grid-column:2}}
-@media(max-width:620px){.wrap{padding10px}.stats{gap8px}.card{border-radius12px;padding12px}.grid{grid-template-columns1fr}.tablewrap{overflowvisible}.tablewrap thead{display:none}.tablewrap tbody{displaygrid;gap8px}.tablewrap tr{displaygrid;grid-template-columnsrepeat(2,minmax(0,1fr));gap6px;border1px solid var(--line);border-radius12px;padding10px}.tablewrap td{border0;padding4px 6px}.actions{grid-column1/-1}.actions .btn{flex1}}
-
+@font-face{font-family:Painel;src:local("Painel"),local("Inter"),local("Arial");font-display:swap}
+:root{color-scheme:dark;--bg:#08080A;--card:#151519;--line:#34343B;--red:#DC1428;--fg:#F6F4F3;--muted:#A4A1A5;--green:#43C58A;--amber:#E8B34A}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:Painel,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100dvh}
+button,input,select{font:inherit}
+button{min-height:48px;border:1px solid var(--line);border-radius:12px;background:#202025;color:var(--fg);padding:0 16px;font-weight:700;cursor:pointer}
+button.primary{background:var(--red);border-color:var(--red)}
+button.ghost{background:transparent}
+button.danger{border-color:#76212b;color:#ff7c88}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select{width:100%;height:48px;border:1px solid var(--line);border-radius:11px;background:#0e0e12;color:var(--fg);padding:0 13px;outline:none}
+input:focus,select:focus{border-color:var(--red)}
+label{display:block;color:var(--muted);font-size:13px;margin:0 0 7px}
+small,.muted{color:var(--muted)}
+.hidden{display:none!important}
+#shell{width:min(100%,1040px);margin:0 auto;min-height:100dvh;padding:16px}
+.login-wrap{min-height:calc(100dvh - 32px);display:grid;place-items:center}
+.login-card{width:min(100%,390px);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:2px}
+.brand-mark{width:42px;height:42px;display:grid;place-items:center;background:var(--red);border-radius:12px;font-size:17px}
+.login-card h1{font-size:22px;margin:25px 0 6px}
+.field{margin:17px 0}
+.error{margin-top:13px;color:#ff8993;font-size:13px;line-height:1.45}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0 18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.topbar .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}
+.stat-label{font-size:12px;color:var(--muted)}
+.stat-value{font-size:27px;font-weight:850;margin-top:8px;overflow-wrap:anywhere}
+.section{margin:18px 0}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+h2{font-size:17px;margin:0}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+.toolbar input{flex:1;min-width:150px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+td.actions-cell{white-space:nowrap}
+.table-cards{display:none}
+.item-card{background:#101014;border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0}
+.item-line{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px}
+.item-line span:first-child{color:var(--muted)}
+.item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.item-actions button{flex:1}
+.pill{display:inline-flex;align-items:center;border-radius:30px;padding:4px 9px;font-size:11px;background:#24242a;color:#d8d5d5}
+.pill.on{background:#153328;color:#75e0ae}.pill.off{background:#3a2025;color:#ff9aa3}
+.form-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.form-grid .wide{grid-column:span 2}
+.form-actions{display:flex;align-items:end}
+.notice{padding:12px 14px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:13px}
+.activity{display:grid;gap:8px}
+.activity-row{border-bottom:1px solid var(--line);padding:9px 0;font-size:13px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);background:#24242a;border:1px solid var(--line);border-radius:12px;padding:12px 15px;z-index:5;font-size:13px}
+#busy{position:fixed;inset:0;background:#08080acc;display:grid;place-items:center;z-index:8}
+.spinner{width:27px;height:27px;border:3px solid #393940;border-top-color:var(--red);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:650px){
+ #shell{width:min(100%,390px);padding:14px}
+ .topbar{align-items:flex-start}.topbar .actions{justify-content:flex-end}
+ .grid{grid-template-columns:1fr;gap:9px}
+ .stat-value{font-size:24px}
+ .table-wrap{display:none}.table-cards{display:block}
+ .form-grid{grid-template-columns:1fr 1fr}
+ .form-grid .wide{grid-column:span 2}
+ .form-actions{grid-column:span 2}
+ .section-head{align-items:flex-start}
+}
+@media(min-width:651px){
+ #shell{padding:22px}
+ .topbar{position:sticky;top:0;background:var(--bg);z-index:3;padding-top:12px}
+}
+</style>
 </head>
 <body>
-<header class="topbar hide" id="topbar"><div class="brand"><div class="mark">R</div><div class="brand-name">Rzm <span>Admin</span></div></div><button class="btn ghost" onclick="logout()">Sair</button></header>
-<main class="wrap">
-<section class="login-screen" id="loginScreen"><div class="login-card"><div class="login-brand">Rzm <span>Admin</span></div><h1>Acesso administrativo</h1><div class="field"><label>Usuário</label><input id="user" value="marconista2301@gmail.com" autocomplete="username"></div><div class="field"><label>Senha</label><input id="pass" type="password" autocomplete="current-password"></div><button class="btn" id="loginBtn" onclick="login()">Entrar</button><p class="error" id="loginErr"></p></div></section>
-<section class="hide" id="app"><div class="heading"><h1>Painel administrativo</h1></div><div class="stats"><div class="stat"><span>Contas</span><strong id="statTotal">0</strong></div><div class="stat"><span>Ativas</span><strong id="statActive">0</strong></div><div class="stat"><span>Bloqueadas</span><strong id="statBlocked">0</strong></div><div class="stat"><span>Expiradas</span><strong id="statExpired">0</strong></div></div>
-<section class="card"><h2>Nova conta</h2><div class="grid"><input id="accountId" placeholder="Account ID"><input id="label" placeholder="Nome"><input id="days" type="number" value="30"><input id="ip" placeholder="IP opcional"></div><button class="btn" onclick="createAccount()">Cadastrar conta</button></section>
-<section class="card"><h2>Gerar chaves</h2><div class="grid"><input id="keyDays" type="number" value="30"><input id="keyCount" type="number" value="1"><input id="keyAccountId" placeholder="ID vinculado"></div><button class="btn" onclick="createKeys()">Gerar chave(s)</button><div class="tablewrap" style="margin-top10px"><table><thead><tr><th>Key</th><th>Dias</th><th>Vínculo</th><th>Uso</th><th>Ações</th></tr></thead><tbody id="keyRows"></tbody></table></div></section>
-<section class="card"><h2>Contas cadastradas</h2><div class="tablewrap"><table><thead><tr><th>ID</th><th>Conta</th><th>Nome</th><th>Status</th><th>Expira em</th><th>IP</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section>
-<section class="card"><h2>Atividade</h2><div class="activity" id="activity"></div></section></section>
+<div id="busy"><div class="spinner" aria-label="Carregando"></div></div>
+<main id="shell">
+ <section id="loginView" class="login-wrap hidden">
+  <form id="loginForm" class="login-card">
+   <div class="brand"><div class="brand-mark">R</div><div>RZM <small style="display:block;letter-spacing:1px">ADMINISTRAÇÃO</small></div></div>
+   <h1>Acessar painel</h1><p class="muted" style="font-size:13px;margin:0">Entre com suas credenciais administrativas.</p>
+   <div class="field"><label for="username">Usuário</label><input id="username" name="username" autocomplete="username" required></div>
+   <div class="field"><label for="password">Senha</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
+   <button id="loginBtn" class="primary" type="submit" style="width:100%">Entrar</button>
+   <div id="loginError" class="error" role="alert"></div>
+  </form>
+ </section>
+ <section id="appView" class="hidden">
+  <header class="topbar">
+   <div class="brand"><div class="brand-mark">R</div><div>RZM <div class="sub">PAINEL ADMINISTRATIVO</div></div></div>
+   <div class="actions"><button id="refreshBtn" class="ghost" type="button">Atualizar</button><button id="logoutBtn" class="danger" type="button">Sair</button></div>
+  </header>
+  <div id="appError" class="notice hidden" role="status"></div>
+  <section class="grid">
+   <div class="card"><div class="stat-label">CONTAS</div><div id="statAccounts" class="stat-value">—</div></div>
+   <div class="card"><div class="stat-label">ATIVAS</div><div id="statActive" class="stat-value">—</div></div>
+   <div class="card"><div class="stat-label">CHAVES</div><div id="statKeys" class="stat-value">—</div></div>
+  </section>
+  <section class="section card">
+   <div class="section-head"><h2>Criar conta</h2></div>
+   <form id="createAccountForm" class="form-grid">
+    <div><label>ID da conta</label><input name="accountId" required></div>
+    <div><label>Rótulo</label><input name="label" placeholder="Opcional"></div>
+    <div><label>Dias</label><input name="days" type="number" min="1" value="30" required></div>
+    <div><label>IP</label><input name="ip" placeholder="Opcional"></div>
+    <div class="form-actions"><button class="primary" type="submit">Criar conta</button></div>
+   </form>
+  </section>
+  <section class="section">
+   <div class="section-head"><h2>Contas</h2><span id="accountCount" class="muted"></span></div>
+   <div class="toolbar"><input id="accountSearch" placeholder="Buscar conta, rótulo ou IP"><button id="reloadAccounts" type="button">Recarregar</button></div>
+   <div id="accountsTable" class="table-wrap"></div><div id="accountsCards" class="table-cards"></div>
+  </section>
+  <section class="section card">
+   <div class="section-head"><h2>Gerar chaves</h2></div>
+   <form id="createKeyForm" class="form-grid">
+    <div><label>Dias</label><input name="days" type="number" min="1" value="30" required></div>
+    <div><label>Quantidade</label><input name="count" type="number" min="1" max="500" value="1" required></div>
+    <div class="wide"><label>ID da conta (opcional)</label><input name="accountId"></div>
+    <div class="form-actions"><button class="primary" type="submit">Gerar chaves</button></div>
+   </form>
+  </section>
+  <section class="section">
+   <div class="section-head"><h2>Chaves</h2><span id="keyCount" class="muted"></span></div>
+   <div class="toolbar"><input id="keySearch" placeholder="Buscar chave"><button id="reloadKeys" type="button">Recarregar</button></div>
+   <div id="keysTable" class="table-wrap"></div><div id="keysCards" class="table-cards"></div>
+  </section>
+  <section class="section card">
+   <div class="section-head"><h2>Atividade recente</h2></div><div id="activity" class="activity"><span class="muted">Sem atividade carregada.</span></div>
+  </section>
+ </section>
 </main>
+<div id="toast" class="hidden" role="status"></div>
 <script>
-let TOKEN=localStorage.getItem('rzm_owner_token')||'',ACCOUNTS=[];const $=id=>document.getElementById(id);
-async function api(p,b){const o={method:b?'POST':'GET',headers:{'Content-Type':'application/json'}};if(TOKEN)o.headers.Authorization='Bearer '+TOKEN;if(b)o.body=JSON.stringify(b);const r=await fetch('/admin-rzm/'+p,o);const j=await r.json();if(!r.ok)throw new Error(j.error||'Erro');return j}
-function showApp(){document.getElementById('loginScreen').classList.add('hide');document.getElementById('topbar').classList.remove('hide');document.getElementById('app').classList.remove('hide')}
-function showLogin(){document.getElementById('loginScreen').classList.remove('hide');document.getElementById('topbar').classList.add('hide');document.getElementById('app').classList.add('hide')}
-async function login(){try{$('loginBtn').disabled=true;$('loginErr').textContent='';const j=await api('login',{username:$('user').value,password:$('pass').value});if(!j.token)throw new Error('Login não autorizado');TOKEN=j.token;localStorage.setItem('rzm_owner_token',TOKEN);showApp();await refresh()}catch(e){$('loginErr').textContent=e.message;showLogin()}finally{$('loginBtn').disabled=false}}
-async function logout(){localStorage.removeItem('rzm_owner_token');TOKEN='';showLogin()}
-async function refresh(){try{await refreshKeys();const j=await api('accounts');ACCOUNTS=j.accounts||[];renderStats();renderTable()}catch(e){showLogin()}}
-function renderStats(){const now=Date.now();$('statTotal').textContent=ACCOUNTS.length;$('statActive').textContent=ACCOUNTS.filter(a=>a.active&&a.expiresAt>now).length;$('statBlocked').textContent=ACCOUNTS.filter(a=>!a.active).length;$('statExpired').textContent=ACCOUNTS.filter(a=>a.active&&a.expiresAt<=now).length}
-function renderTable(){$('rows').innerHTML=ACCOUNTS.map(a=>`<tr><td>${a.id}</td><td>${a.accountId}</td><td>${a.label||'—'}</td><td>${a.active?'Ativa':'Bloqueada'}</td><td>${a.expiresAt?new Date(a.expiresAt).toLocaleString('pt-BR'):'—'}</td><td>${a.ip||'Qualquer IP'}</td><td><button class="btn small" onclick="toggleAccount('${a.accountId}',${a.active})">${a.active?'Bloquear':'Ativar'}</button></td></tr>`).join('')}
-async function refreshKeys(){const j=await api('keys');$('keyRows').innerHTML=(j.keys||[]).map(k=>`<tr><td>${k.key}</td><td>${k.days}</td><td>${k.boundAccountId||'Qualquer conta'}</td><td>${k.used?'Usada':'Disponível'}</td><td><button class="btn small" onclick="deleteKey('${k.key}')">Excluir</button></td></tr>`).join('')}
-async function createKeys(){const j=await api('keys/create',{days:Number($('keyDays').value),count:Number($('keyCount').value),accountId:$('keyAccountId').value.trim()});await refreshKeys();if(j.keys?.length===1)await navigator.clipboard?.writeText(j.keys[0].key)}
-async function deleteKey(key){await api('keys/delete',{key});await refreshKeys()}async function toggleAccount(id,active){await api('accounts/update',{accountId:id,active:!active});await refresh()}
-async function createAccount(){await api('accounts/create',{accountId:$('accountId').value.trim(),label:$('label').value.trim(),days:Number($('days').value),ip:$('ip').value.trim()});await refresh()}
-document.getElementById('pass').onkeydown=e=>{if(e.key==='Enter')login()};(async()=>{if(TOKEN){try{await api('accounts');showApp();await refresh()}catch{localStorage.removeItem('rzm_owner_token');showLogin()}}})()
-</script></body></html>
+(()=>{
+'use strict';
+const API='/admin-rzm';
+const TOKEN_KEY='rzm_admin_token';
+const $=id=>document.getElementById(id);
+const state={mode:'loading',token:localStorage.getItem(TOKEN_KEY)||'',accounts:[],keys:[],activity:[],busy:false};
+const show=(id,on)=>$(id).classList.toggle('hidden',!on);
+const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr=v=>Array.isArray(v)?v:[];
+const pick=(o,...names)=>{for(const n of names)if(o&&o[n]!==undefined&&o[n]!==null)return o[n];return '—'};
+const toast=msg=>{ $('toast').textContent=msg;show('toast',true);clearTimeout(toast.timer);toast.timer=setTimeout(()=>show('toast',false),3000)};
+function setMode(mode){state.mode=mode;show('loginView',mode==='login'||mode==='expired');show('appView',mode==='app');show('busy',mode==='loading');}
+function headers(){return {'Content-Type':'application/json','Cache-Control':'no-store, no-cache, must-revalidate, max-age=0',...(state.token?{Authorization:'Bearer '+state.token}:{})};}
+async function request(path,{method='GET',body}={}){
+ const res=await fetch(API+path,{method,headers:headers(),cache:'no-store',credentials:'same-origin',body:body===undefined?undefined:JSON.stringify(body)});
+ let data={};try{data=await res.json()}catch{}
+ if(!res.ok)throw Object.assign(new Error(data.message||data.error||`Falha HTTP ${res.status}`),{status:res.status});
+ return data;
+}
+function setAppError(message){$('appError').textContent=message;show('appError',!!message);}
+function setBusy(btn,busy,label){if(!btn)return;btn.disabled=busy;if(busy){btn.dataset.old=btn.textContent;btn.textContent=label||'Aguarde…'}else{btn.textContent=btn.dataset.old||btn.textContent;delete btn.dataset.old;}}
+function sessionExpired(){localStorage.removeItem(TOKEN_KEY);state.token='';$('loginError').textContent='Sua sessão expirou. Entre novamente.';setMode('expired');}
+async function loadAll(){
+ if(!state.token){setMode('login');return;}
+ setMode('app');setAppError('');
+ try{
+  const [a,k]=await Promise.allSettled([request('/accounts'),request('/keys')]);
+  if(a.status==='fulfilled'){
+   state.accounts=arr(a.value.accounts);state.activity=arr(a.value.activity);
+  }
+  if(k.status==='fulfilled')state.keys=arr(k.value.keys);
+  render();
+  const failures=[a,k].filter(x=>x.status==='rejected');
+  if(failures.length)setAppError('Não foi possível atualizar todos os dados. O painel e sua sessão continuam disponíveis. '+failures.map(x=>x.reason.message).join(' | '));
+ }catch(e){setAppError('Falha de conexão. O painel continua aberto; tente atualizar novamente. '+e.message);}
+ setMode('app');
+}
+function fmt(v){if(!v||v==='—')return '—';const d=new Date(v);return isNaN(d)?String(v):d.toLocaleString('pt-BR');}
+function active(a){const v=pick(a,'active','isActive','enabled');return v===true||v===1||v==='true';}
+function accountId(a){return pick(a,'accountId','account_id','id');}
+function render(){
+ const activeCount=state.accounts.filter(active).length;
+ $('statAccounts').textContent=state.accounts.length;$('statActive').textContent=activeCount;$('statKeys').textContent=state.keys.length;
+ $('accountCount').textContent=state.accounts.length+' registro(s)';$('keyCount').textContent=state.keys.length+' registro(s)';
+ renderAccounts();renderKeys();renderActivity();
+}
+function accountRows(){
+ const q=$('accountSearch').value.toLowerCase();
+ return state.accounts.filter(a=>[accountId(a),pick(a,'label','name'),pick(a,'ip')].join(' ').toLowerCase().includes(q));
+}
+function renderAccounts(){
+ const rows=accountRows();
+ const fields=['accountId','label','active','days','expiresAt','ip'];
+ const val=(a,k)=>k==='accountId'?accountId(a):k==='active'?(active(a)?'Ativa':'Inativa'):pick(a,k,k.toLowerCase());
+ $('accountsTable').innerHTML='<table><thead><tr><th>Conta</th><th>Rótulo</th><th>Status</th><th>Dias</th><th>Expira</th><th>IP</th><th>Ações</th></tr></thead><tbody>'+rows.map(a=>`<tr><td>${esc(accountId(a))}</td><td>${esc(pick(a,'label','name'))}</td><td><span class="pill ${active(a)?'on':'off'}">${active(a)?'Ativa':'Inativa'}</span></td><td>${esc(pick(a,'days'))}</td><td>${esc(fmt(pick(a,'expiresAt','expires_at')))}</td><td>${esc(pick(a,'ip'))}</td><td class="actions-cell"><button data-edit="${esc(accountId(a))}">Editar</button> <button class="danger" data-delete-account="${esc(accountId(a))}">Excluir</button></td></tr>`).join('')+'</tbody></table>';
+ $('accountsCards').innerHTML=rows.map(a=>`<div class="item-card"><div class="item-line"><strong>${esc(accountId(a))}</strong><span class="pill ${active(a)?'on':'off'}">${active(a)?'Ativa':'Inativa'}</span></div><div class="item-line"><span>Rótulo</span><b>${esc(pick(a,'label','name'))}</b></div><div class="item-line"><span>Dias</span><b>${esc(pick(a,'days'))}</b></div><div class="item-line"><span>Expira</span><b>${esc(fmt(pick(a,'expiresAt','expires_at')))}</b></div><div class="item-line"><span>IP</span><b>${esc(pick(a,'ip'))}</b></div><div class="item-actions"><button data-edit="${esc(accountId(a))}">Editar</button><button class="danger" data-delete-account="${esc(accountId(a))}">Excluir</button></div></div>`).join('')||'<div class="notice">Nenhuma conta encontrada.</div>';
+}
+function renderKeys(){
+ const q=$('keySearch').value.toLowerCase(),rows=state.keys.filter(k=>[pick(k,'key','code'),pick(k,'accountId','account_id'),pick(k,'days')].join(' ').toLowerCase().includes(q));
+ const key=k=>pick(k,'key','code');
+ $('keysTable').innerHTML='<table><thead><tr><th>Chave</th><th>Dias</th><th>Conta</th><th>Status</th><th>Ação</th></tr></thead><tbody>'+rows.map(k=>`<tr><td>${esc(key(k))}</td><td>${esc(pick(k,'days'))}</td><td>${esc(pick(k,'accountId','account_id'))}</td><td>${esc(pick(k,'status','used'))}</td><td><button class="danger" data-delete-key="${esc(key(k))}">Excluir</button></td></tr>`).join('')+'</tbody></table>';
+ $('keysCards').innerHTML=rows.map(k=>`<div class="item-card"><div class="item-line"><strong style="overflow-wrap:anywhere">${esc(key(k))}</strong></div><div class="item-line"><span>Dias</span><b>${esc(pick(k,'days'))}</b></div><div class="item-line"><span>Conta</span><b>${esc(pick(k,'accountId','account_id'))}</b></div><div class="item-line"><span>Status</span><b>${esc(pick(k,'status','used'))}</b></div><div class="item-actions"><button class="danger" data-delete-key="${esc(key(k))}">Excluir chave</button></div></div>`).join('')||'<div class="notice">Nenhuma chave encontrada.</div>';
+}
+function renderActivity(){
+ $('activity').innerHTML=state.activity.slice(0,20).map(x=>`<div class="activity-row"><strong>${esc(pick(x,'action','type','event','message'))}</strong><div class="muted">${esc(pick(x,'accountId','account_id','username'))} · ${esc(fmt(pick(x,'createdAt','created_at','date','timestamp')))}</div></div>`).join('')||'<span class="muted">Nenhuma atividade disponível.</span>';
+}
+$('loginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('loginBtn');setBusy(btn,true,'Entrando…');$('loginError').textContent='';
+ try{const data=await request('/login',{method:'POST',body:{username:$('username').value.trim(),password:$('password').value}});
+  if(!data.token)throw new Error('A API não retornou token.');
+  state.token=data.token;localStorage.setItem(TOKEN_KEY,data.token);$('password').value='';setMode('app');await loadAll();
+ }catch(err){$('loginError').textContent=err.message;}finally{setBusy(btn,false);}
+});
+$('logoutBtn').addEventListener('click',()=>{localStorage.removeItem(TOKEN_KEY);state.token='';state.accounts=[];state.keys=[];$('loginForm').reset();setMode('login');});
+$('refreshBtn').addEventListener('click',loadAll);$('reloadAccounts').addEventListener('click',loadAll);$('reloadKeys').addEventListener('click',loadAll);
+$('accountSearch').addEventListener('input',renderAccounts);$('keySearch').addEventListener('input',renderKeys);
+$('createAccountForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');setBusy(b,true,'Criando…');
+ const body=Object.fromEntries(new FormData(f));body.days=Number(body.days);
+ try{await request('/accounts/create',{method:'POST',body});f.reset();toast('Conta criada.');await loadAll();}
+ catch(err){toast(err.message);}finally{setBusy(b,false);}
+});
+$('createKeyForm').addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.currentTarget,b=f.querySelector('button');setBusy(b,true,'Gerando…');
+ const body=Object.fromEntries(new FormData(f));body.days=Number(body.days);body.count=Number(body.count);
+ try{const data=await request('/keys/create',{method:'POST',body});toast(data.message||'Chave(s) gerada(s).');await loadAll();}
+ catch(err){toast(err.message);}finally{setBusy(b,false);}
+});
+document.addEventListener('click',async e=>{
+ const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-delete-account]'),dk=e.target.closest('[data-delete-key]');
+ if(edit){
+  const id=edit.dataset.edit,a=state.accounts.find(x=>String(accountId(x))===id);if(!a)return;
+  const label=prompt('Rótulo:',pick(a,'label')==='—'?'':pick(a,'label'));if(label===null)return;
+  const days=prompt('Dias (número):',pick(a,'days')==='—'?'30':pick(a,'days'));if(days===null)return;
+  const ip=prompt('IP:',pick(a,'ip')==='—'?'':pick(a,'ip'));if(ip===null)return;
+  const activeValue=confirm('Manter conta ATIVA?');const b=edit;setBusy(b,true,'Salvando…');
+  try{await request('/accounts/update',{method:'POST',body:{accountId:id,label,active:activeValue,ip,days:Number(days),expiresAt:pick(a,'expiresAt','expires_at')}});toast('Conta atualizada.');await loadAll();}
+  catch(err){toast(err.message);}finally{setBusy(b,false);}
+ }
+ if(del&&confirm('Excluir a conta '+del.dataset.deleteAccount+'?')){
+  setBusy(del,true,'Excluindo…');try{await request('/accounts/delete',{method:'POST',body:{accountId:del.dataset.deleteAccount}});toast('Conta excluída.');await loadAll();}catch(err){toast(err.message);}finally{setBusy(del,false);}
+ }
+ if(dk&&confirm('Excluir esta chave?')){
+  setBusy(dk,true,'Excluindo…');try{await request('/keys/delete',{method:'POST',body:{key:dk.dataset.deleteKey}});toast('Chave excluída.');await loadAll();}catch(err){toast(err.message);}finally{setBusy(dk,false);}
+ }
+});
+async function boot(){
+ if(!state.token){setMode('login');return;}
+ setMode('app');
+ // Um erro de rede no refresh nunca apaga a sessão nem esconde o painel.
+ await loadAll();
+}
+boot();
+})();
+</script>
+</body>
+</html>

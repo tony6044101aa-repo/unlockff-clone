@@ -105,8 +105,8 @@ async function handle(req, res) {
     if (b.active != null) a.active = Boolean(b.active); if (a.active) a.revokedAt = null; else a.revokedAt = now();
     if (b.ip != null) a.ip = String(b.ip).trim();
     if (b.password) a.pass = hashPass(String(b.password));
+    if (b.expiresAt != null && b.days == null) { const ms = Date.parse(String(b.expiresAt)); if (!isNaN(ms)) { a.expiresAt = ms; a.days = Math.max(0, Math.ceil((ms - now()) / 864e5)); } }
     if (b.days != null) { const days = Math.max(0, Math.min(36500, parseInt(b.days, 10) || 0)); a.days = days; a.planStartedAt = now(); a.expiresAt = now() + days * 864e5; }
-    if (b.expiresAt != null) { const ms = Date.parse(String(b.expiresAt)); if (!isNaN(ms)) { a.expiresAt = ms; a.days = Math.max(0, Math.ceil((ms - now()) / 864e5)); } }
     save(); logActivity({ t: now(), action: 'update', accountId: a.accountId, ip: ipOf(req), fields: Object.keys(b).filter(k => k !== 'password') });
     return serve(res, 200, { account: publicAccount(a) });
   }
