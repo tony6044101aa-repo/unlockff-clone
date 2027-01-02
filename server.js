@@ -13,8 +13,6 @@ const ADMIN_HTML = fs.readFileSync(path.join(__dirname, 'admin-rzm.html'), 'utf8
 const SECRET = process.env.CLONE_SECRET || 'unlockff-clone-local-secret-2026';
 const RZM_ADMIN = require('./rzm_admin_patch');
 const SESSION_MS = 12 * 60 * 60 * 1000;
-const PLAN_DAYS = 36500; // 100 years — plan never expires in practice
-
 function b64u(buf) { return Buffer.from(buf).toString('base64url'); }
 function sign(v) { return crypto.createHmac('sha256', SECRET).update(v).digest('base64url'); }
 function makeToken(s) {
@@ -66,9 +64,10 @@ function sessionJson(s) {
     weakPassword: false,
   };
 }
-function planJson(now) {
-  const plan = now + PLAN_DAYS * 24 * 60 * 60 * 1000;
-  return { days: PLAN_DAYS, minutes: PLAN_DAYS * 1440, startedAt: now, expiresAt: plan, remainingMs: plan - now, source: 'key', status: 'active' };
+function planJson(now, days) {
+  const d = days !== undefined ? Math.max(1, days) : 99999;
+  const plan = now + d * 24 * 60 * 60 * 1000;
+  return { days: d, minutes: d * 1440, startedAt: now, expiresAt: plan, remainingMs: plan - now, source: 'key', status: 'active' };
 }
 
 const SNAP_FILE = path.join(ROOT, 'api_snapshot.json');

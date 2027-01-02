@@ -40,7 +40,7 @@ function logActivity(a) { DB.activity.unshift(a); DB.activity = DB.activity.slic
 
 if (!Object.values(DB.accounts).some(a => a.owner)) {
   const id = String(++DB.seq);
-  DB.accounts[id] = { id, accountId: 'OWNER', label: 'Owner', owner: true, pass: hashPass(OWNER_PASS), active: true, planStartedAt: now(), expiresAt: now() + 36500 * 864e5, days: 36500, createdAt: now() };
+  DB.accounts[id] = { id, accountId: 'OWNER', label: 'Owner', owner: true, pass: hashPass(OWNER_PASS), active: true, planStartedAt: now(), expiresAt: now() + (parseInt(process.env.RZM_OWNER_DAYS) || 99999) * 864e5, days: parseInt(process.env.RZM_OWNER_DAYS) || 99999, createdAt: now() };
   save();
 }
 
@@ -74,7 +74,7 @@ async function handle(req, res) {
   }
   if (p === '/admin-rzm/keys/create' && req.method === 'POST') {
     const b = await readBody(req);
-    const days = Math.max(1, Math.min(36500, parseInt(b.days, 10) || 30));
+    const days = Math.max(1, parseInt(b.days, 10) || 30);
     const count = Math.max(1, Math.min(100, parseInt(b.count, 10) || 1));
     const boundAccountId = String(b.accountId || '').trim() || '';
     const keys = [];
@@ -102,7 +102,7 @@ async function handle(req, res) {
     const accountId = String(b.accountId || '').replace(/[^0-9A-Za-z_-]/g, '').slice(0, 64);
     if (!accountId) return serve(res, 400, { error: 'accountId inválido' });
     if (Object.values(DB.accounts).some(a => a.accountId === accountId)) return serve(res, 409, { error: 'Conta já existe' });
-    const days = Math.max(1, Math.min(36500, parseInt(b.days, 10) || 30));
+    const days = Math.max(1, parseInt(b.days, 10) || 30);
     const id = String(++DB.seq); const t = now();
     const a = { id, accountId, label: String(b.label || ''), active: b.active !== false, pass: hashPass(String(b.password || '')), planStartedAt: t, expiresAt: t + days * 864e5, days, ip: String(b.ip || '').trim(), createdAt: t, lastSeenAt: null, lastIp: '' };
     DB.accounts[id] = a; save(); logActivity({ t, action: 'create', accountId, ip: ipOf(req), days });
@@ -117,7 +117,7 @@ async function handle(req, res) {
     if (b.ip != null) a.ip = String(b.ip).trim();
     if (b.password) a.pass = hashPass(String(b.password));
     if (b.expiresAt != null && b.days == null) { const ms = Date.parse(String(b.expiresAt)); if (!isNaN(ms)) { a.expiresAt = ms; a.days = Math.max(0, Math.ceil((ms - now()) / 864e5)); } }
-    if (b.days != null) { const days = Math.max(0, Math.min(36500, parseInt(b.days, 10) || 0)); a.days = days; a.planStartedAt = now(); a.expiresAt = now() + days * 864e5; }
+    if (b.days != null) { const days = Math.max(0, parseInt(b.days, 10) || 0); a.days = days; a.planStartedAt = now(); a.expiresAt = now() + days * 864e5; }
     save(); logActivity({ t: now(), action: 'update', accountId: a.accountId, ip: ipOf(req), fields: Object.keys(b).filter(k => k !== 'password') });
     return serve(res, 200, { account: publicAccount(a) });
   }
@@ -125,7 +125,7 @@ async function handle(req, res) {
     const b = await readBody(req);
     const a = Object.values(DB.accounts).find(x => x.accountId === String(b.accountId || '') || x.id === String(b.id || ''));
     if (!a) return serve(res, 404, { error: 'Conta não encontrada' });
-    const days = Math.max(1, Math.min(36500, parseInt(b.days, 10) || 0));
+    const days = Math.max(1, parseInt(b.days, 10) || 0);
     const base = Math.max(now(), a.expiresAt || now());
     a.expiresAt = base + days * 864e5;
     a.days = Math.max(0, Math.ceil((a.expiresAt - now()) / 864e5));
