@@ -928,8 +928,9 @@
       if(/UnlockPCRzmGroup/i.test(a.getAttribute('href')||'')) a.setAttribute('href','/unlock/download/rzm-clone-v3.exe');
     });
     if(mobile){
+      target.innerHTML='';
       var box=document.createElement('div');box.style.cssText='margin-top:12px;padding:14px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#151519;color:#bab7bf';
-      box.innerHTML='<b style="color:#f6f4f3">Este arquivo é exclusivo para Windows/PC.</b><br>Abra o painel em um computador com o emulador Android e baixe <b>UnlockPCRzmGroup.clone-v3.exe</b>. Navegadores de celular não executam arquivos EXE.';
+      box.innerHTML='<b style="color:#f6f4f3">Download disponível somente no PC</b><br>O arquivo é um EXE de Windows e não pode ser executado por navegador de celular. Abra este painel em um computador com o emulador Android e use <b>UnlockPCRzmGroup.clone-v3.exe</b>.';
       target.appendChild(box);
     }
   }
